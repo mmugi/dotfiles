@@ -20,6 +20,10 @@ return {
 
       groups.InclineModified = { fg = palette.pink }
       groups.InclineConflict = { fg = palette.red, bold = true }
+
+      groups.ScrollbarTrack = { link = "Normal" }
+      groups.ScrollbarThumb = { bg = palette.graphite }
+      groups.ScrollbarSearch = { fg = palette.lime }
     end,
   },
 }
