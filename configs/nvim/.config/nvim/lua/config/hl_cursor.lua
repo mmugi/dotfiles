@@ -20,6 +20,12 @@ local function hide()
   end
 end
 
+local function apply(values)
+  for _, name in ipairs(OPTIONS) do
+    vim.opt_local[name] = values[name]
+  end
+end
+
 -- ウィンドウからフォーカスが外れるときに、ローカル値を退避して隠す。
 vim.api.nvim_create_autocmd("WinLeave", {
   callback = function()
@@ -37,9 +43,19 @@ vim.api.nvim_create_autocmd("WinEnter", {
     local values = vim.w.hl_cursor_stash or previous_window_values
     vim.w.hl_cursor_stash = nil
     if values then
-      for _, name in ipairs(OPTIONS) do
-        vim.opt_local[name] = values[name]
-      end
+      apply(values)
+    end
+  end,
+})
+
+-- autocmd の中でウィンドウのフォーカスを移動する場合は WinEnter を発火させないので、
+-- 退避した値が戻らない。このパターンを入力待ちで拾う。
+vim.api.nvim_create_autocmd("SafeState", {
+  callback = function()
+    local stash = vim.w.hl_cursor_stash
+    if stash then
+      vim.w.hl_cursor_stash = nil
+      apply(stash)
     end
   end,
 })
