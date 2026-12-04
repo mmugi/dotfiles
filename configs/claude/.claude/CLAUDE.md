@@ -1,6 +1,6 @@
 # Language
 
-Always respond in Japanese (日本語), regardless of the language the user writes in.
+ユーザーがどの言語で記述したかにかかわらず、常に日本語で応答してください。
 
 # Git
 
