@@ -4,7 +4,7 @@ return {
   "b0o/incline.nvim",
   event = "VeryLazy",
   dependencies = {
-    { "nvim-mini/mini.icons", opts = {} },
+    "nvim-tree/nvim-web-devicons",
   },
   opts = {
     window = {
@@ -32,9 +32,9 @@ return {
     -- カラースキームを読み直すとリンクがリセットされるのでautocmdでリンクし直す
     vim.api.nvim_create_autocmd("ColorScheme", { callback = link_statusline })
 
-    local _, mini_icons = pcall(require, "mini.icons")
+    local has_devicons, devicons = pcall(require, "nvim-web-devicons")
     local function get_icon(filepath)
-      if not icon_enabled or not _G.MiniIcons then -- checking if mini.icons is loaded
+      if not icon_enabled or not has_devicons then
         return nil, nil
       end
 
@@ -44,7 +44,7 @@ return {
       end
 
       local filename = vim.fn.fnamemodify(filepath, ":t")
-      return mini_icons.get(filestat.type, filename)
+      return devicons.get_icon(filename, nil, { default = true })
     end
 
     vim.api.nvim_create_autocmd("FileChangedShell", {

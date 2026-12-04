@@ -14,8 +14,7 @@ return {
     },
   },
   dependencies = {
-    { "nvim-mini/mini.icons", opts = {} },
-    -- "nvim-tree/nvim-web-devicons", -- use if you prefer nvim-web-devicons
+    "nvim-tree/nvim-web-devicons",
   },
   lazy = false,
 }
