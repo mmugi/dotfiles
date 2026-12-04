@@ -13,19 +13,8 @@ vim.keymap.set("n", "<leader><leader>", "<cmd>buffers<cr>")
 vim.keymap.set("n", "<leader>c", "<cmd>set cursorcolumn!<cr>", { desc = "Toggle cursorcolumn" })
 vim.keymap.set("n", "<esc><esc>", "<cmd>nohlsearch<cr>")
 
-for _, release in ipairs({
-  "<LeftRelease>",
-  "<2-LeftRelease>",
-  "<3-LeftRelease>",
-  "<4-LeftRelease>",
-}) do
-  vim.keymap.set(
-    "x",
-    release,
-    release .. [[ygv<cmd>echo strchars(@") 'chars copied'<cr>]],
-    { desc = "Copy the mouse selection on release" }
-  )
-end
+vim.keymap.set("x", "<c-c>", "y", { desc = "Copy" })
+vim.keymap.set("x", "<c-r>", "P", { desc = "Replace with the clipboard" })
 
 vim.keymap.set("n", "<c-h>", "<cmd>wincmd h<cr>")
 vim.keymap.set("n", "<c-j>", "<cmd>wincmd j<cr>")
