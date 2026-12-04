@@ -12,6 +12,14 @@ return {
       gitsigns = true,
     },
     scrollbar = {
+      profiles = {
+        -- 右端は git の記号が使うので左に出す
+        {
+          match = { filetypes = { "NvimTree" } },
+          placement = { anchor = "NW" },
+          layout = { columns = { { "track", "thumb", { types = { "Search" } } } } },
+        },
+      },
       floats = {
         telescope = true,
       },
