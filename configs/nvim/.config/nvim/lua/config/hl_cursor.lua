@@ -101,11 +101,7 @@ vim.api.nvim_create_autocmd("SafeState", {
     -- フロートは、直前までアクティブだったものだけを対象にする。隠すのが入力待ちの直前なので、
     -- :tab split のように値を引き継いで作られるウィンドウには隠す前の値が引き継がれる。
     for _, w in ipairs(vim.api.nvim_list_wins()) do
-      if
-        w ~= win
-        and not vim.w[w].hl_cursor_stash
-        and (w == active_window or not is_float(w))
-      then
+      if w ~= win and not vim.w[w].hl_cursor_stash and (w == active_window or not is_float(w)) then
         vim.api.nvim_win_call(w, function()
           vim.w.hl_cursor_stash = current_values()
           hide()

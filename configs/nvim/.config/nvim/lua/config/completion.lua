@@ -137,7 +137,8 @@ vim.on_key(function(key)
   end
 end, vim.api.nvim_create_namespace("cmdline_autocomplete"))
 
-local cmdline_autocomplete_group = vim.api.nvim_create_augroup("cmdline_autocomplete", { clear = true })
+local cmdline_autocomplete_group =
+  vim.api.nvim_create_augroup("cmdline_autocomplete", { clear = true })
 vim.api.nvim_create_autocmd("CmdlineChanged", {
   group = cmdline_autocomplete_group,
   pattern = ":",

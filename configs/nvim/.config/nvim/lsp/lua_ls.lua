@@ -1,5 +1,6 @@
 -- runtimepath で見つかった <root>/lua/mmerr から <root> を取り出す。
-local mmerr_path = vim.fs.dirname(vim.fs.dirname(vim.api.nvim_get_runtime_file("lua/mmerr", false)[1]))
+local mmerr_path =
+  vim.fs.dirname(vim.fs.dirname(vim.api.nvim_get_runtime_file("lua/mmerr", false)[1]))
 
 return {
   cmd = { "lua-language-server" },

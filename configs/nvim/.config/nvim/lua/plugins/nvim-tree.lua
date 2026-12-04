@@ -27,7 +27,8 @@ return {
   opts = function()
     -- ディレクトリ: 配下のファイルに変更がある場合はドットを表示
     -- ファイル: 状態を表す文字を表示
-    local CONFLICTS = { DD = true, AU = true, UD = true, UA = true, DU = true, AA = true, UU = true }
+    local CONFLICTS =
+      { DD = true, AU = true, UD = true, UA = true, DU = true, AA = true, UU = true }
     local HL_BY_LETTER = {
       M = "NvimTreeGitDirtyIcon",
       T = "NvimTreeGitDirtyIcon",
@@ -68,13 +69,12 @@ return {
 
       if node.type == "directory" then
         local dir = status.dir or {}
-        local changed = vim.iter({ { status.file }, dir.direct or {}, dir.indirect or {} })
-          :flatten()
-          :any(function(xy)
-            local l = letter(xy)
-            -- 削除(D)したファイルはツリーに表示されないため、ディレクトリ表示には反映させない。
-            return l ~= nil and l ~= "D"
-          end)
+        local statuses = { { status.file }, dir.direct or {}, dir.indirect or {} }
+        local changed = vim.iter(statuses):flatten():any(function(xy)
+          local l = letter(xy)
+          -- 削除(D)したファイルはツリーに表示されないため、ディレクトリ表示には反映させない。
+          return l ~= nil and l ~= "D"
+        end)
         if changed then
           return { str = "•", hl = { "NvimTreeGitFolderDirtyHL" } }
         end
@@ -127,7 +127,16 @@ return {
         signcolumn = "no",
       },
       renderer = {
-        decorators = { GitLetterDecorator, "Open", "Hidden", "Modified", "Bookmark", "Diagnostics", "Copied", "Cut" },
+        decorators = {
+          GitLetterDecorator,
+          "Open",
+          "Hidden",
+          "Modified",
+          "Bookmark",
+          "Diagnostics",
+          "Copied",
+          "Cut",
+        },
         indent_markers = { enable = true },
         highlight_modified = "name",
         root_folder_label = ":t",

@@ -74,7 +74,10 @@ return {
       local diagnostics = {}
       for _, label in ipairs(diagnostic_labels) do
         if counts[label.severity] then
-          table.insert(diagnostics, { " ", label.text .. counts[label.severity], group = label.group })
+          table.insert(
+            diagnostics,
+            { " ", label.text .. counts[label.severity], group = label.group }
+          )
         end
       end
       return diagnostics
