@@ -122,6 +122,20 @@ return {
         -- 吸われることで <2-RightMouse> の CD が動作しなかった。
         -- 1回目の右クリックをカーソル移動に割り当てることで解消。
         vim.keymap.set("n", "<RightMouse>", "<LeftMouse>", { buffer = bufnr, desc = "Move cursor" })
+        local api = require("nvim-tree.api")
+        vim.keymap.set("n", "o", function()
+          local node = api.tree.get_node_under_cursor()
+          -- ディレクトリ（へのリンク）以外では何もしない。
+          if not (node and node.nodes) then
+            return
+          end
+          if node.open then
+            api.node.collapse(node)
+          else
+            api.node.expand(node)
+          end
+        end, { buffer = bufnr, desc = "Toggle expand/collapse recursively" })
+        vim.keymap.del("n", "O", { buffer = bufnr })
       end,
       view = {
         signcolumn = "no",
