@@ -205,7 +205,7 @@ return {
     vim.api.nvim_create_autocmd("QuitPre", {
       group = vim.api.nvim_create_augroup("NvimTreeCloseWithLastWindow", { clear = true }),
       callback = function()
-        if vim.bo.filetype == "NvimTree" then
+        if vim.bo.filetype == "NvimTree" or vim.api.nvim_win_get_config(0).relative ~= "" then
           return
         end
         local others = vim.tbl_filter(function(win)
