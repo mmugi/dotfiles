@@ -183,5 +183,22 @@ return {
         vim.opt_local.winhighlight:append({ NormalFloat = "NvimTreeLiveFilterValue" })
       end,
     })
+
+    vim.api.nvim_create_autocmd("QuitPre", {
+      group = vim.api.nvim_create_augroup("NvimTreeCloseWithLastWindow", { clear = true }),
+      callback = function()
+        if vim.bo.filetype == "NvimTree" then
+          return
+        end
+        local others = vim.tbl_filter(function(win)
+          return vim.api.nvim_win_get_config(win).relative == ""
+            and vim.bo[vim.api.nvim_win_get_buf(win)].filetype ~= "NvimTree"
+        end, vim.api.nvim_tabpage_list_wins(0))
+        -- ツリー以外の最後のウィンドウを閉じるときは、ツリーも一緒に閉じる。
+        if #others == 1 then
+          require("nvim-tree.api").tree.close()
+        end
+      end,
+    })
   end,
 }
