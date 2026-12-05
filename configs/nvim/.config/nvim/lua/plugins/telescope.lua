@@ -30,6 +30,7 @@ return {
     "nvim-lua/plenary.nvim",
     { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
   },
+  cmd = "Telescope",
   keys = {
     { "<leader><leader>", "<cmd>Telescope buffers<cr>", desc = "Telescope buffers", mode = "n" },
     { "<leader>fg", "<cmd>Telescope live_grep<cr>", desc = "Telescope live grep", mode = "n" },
