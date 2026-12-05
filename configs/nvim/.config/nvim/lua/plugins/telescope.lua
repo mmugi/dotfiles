@@ -69,6 +69,13 @@ return {
       desc = "Telescope search history",
       mode = "n",
     },
+    { "<leader>q", "<cmd>Telescope quickfix<cr>", desc = "Telescope quickfix", mode = "n" },
+    {
+      "<leader>Q",
+      "<cmd>Telescope quickfixhistory<cr>",
+      desc = "Telescope quickfix history",
+      mode = "n",
+    },
   },
   opts = {
     defaults = {
