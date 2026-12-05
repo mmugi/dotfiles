@@ -12,6 +12,7 @@ vim.keymap.set("n", "<leader>p", "<cmd>tabprevious<cr>")
 vim.keymap.set("n", "<leader><leader>", "<cmd>buffers<cr>")
 vim.keymap.set("n", "<leader>c", "<cmd>set cursorcolumn!<cr>", { desc = "Toggle cursorcolumn" })
 vim.keymap.set("n", "<esc><esc>", "<cmd>nohlsearch<cr>")
+vim.keymap.set("n", "<c-g>", "2<c-g>", { desc = "Show file info with full path and buffer number" })
 
 vim.keymap.set("x", "<c-c>", "y", { desc = "Copy" })
 vim.keymap.set("x", "<c-r>", "P", { desc = "Replace with the clipboard" })
