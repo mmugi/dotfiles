@@ -21,7 +21,9 @@ return {
         },
       },
       floats = {
-        telescope = true,
+        -- true だと :Telescope builtin から開いたピッカーで results と preview が
+        -- 枠のウィンドウに隠れる。nvim-scrollbar が修正されるまでオフ。
+        telescope = false,
       },
       hover = true,
       hide_on_cursor = "row",
