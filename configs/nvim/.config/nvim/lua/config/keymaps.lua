@@ -16,6 +16,9 @@ vim.keymap.set("n", "<c-g>", "2<c-g>", { desc = "Show file info with full path a
 
 vim.keymap.set("x", "<c-c>", "y", { desc = "Copy" })
 vim.keymap.set("x", "<c-r>", "P", { desc = "Replace with the clipboard" })
+vim.keymap.set("n", "<leader>yp", function()
+  vim.fn.setreg("+", vim.fn.expand("%:p"))
+end, { desc = "Copy the absolute path" })
 
 vim.keymap.set("n", "<c-h>", "<cmd>wincmd h<cr>")
 vim.keymap.set("n", "<c-j>", "<cmd>wincmd j<cr>")
