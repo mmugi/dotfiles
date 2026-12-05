@@ -135,7 +135,25 @@ return {
             api.node.expand(node)
           end
         end, { buffer = bufnr, desc = "Toggle expand/collapse recursively" })
-        vim.keymap.del("n", "O", { buffer = bufnr })
+        local function has_git_changes(node)
+          local icon = git_icon(node)
+          return icon ~= nil and icon.str ~= ""
+        end
+        vim.keymap.set("n", "O", function()
+          local node = api.tree.get_node_under_cursor()
+          if not (node and node.nodes) then
+            return
+          end
+          if node.open then
+            api.node.collapse(node)
+          elseif has_git_changes(node) then
+            api.node.expand(node, {
+              expand_until = function(_, n)
+                return has_git_changes(n)
+              end,
+            })
+          end
+        end, { buffer = bufnr, desc = "Toggle expand/collapse git changed recursively" })
       end,
       view = {
         signcolumn = "no",
