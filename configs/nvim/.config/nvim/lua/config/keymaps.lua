@@ -54,13 +54,41 @@ vim.keymap.set("i", "<cr>", function()
   return vim.fn.complete_info({ "selected" }).selected ~= -1 and "<c-y>" or "<cr>"
 end, { expr = true, desc = "Accept the selected completion without newline" })
 
--- Neovim 既定の <Tab> にあるスニペットジャンプは上書きで消えるため、同じ判定をここに入れる。
+-- 候補が1つに絞れていれば確定する。
+-- 補完を開くキーの処理中は候補がまだないので、開いたあとに vim.schedule でもう一度判定する。
+local function only_match_accept_keys(info, select_key)
+  if #info.matches ~= 1 then
+    return nil
+  end
+  return info.selected == -1 and select_key .. "<c-y>" or "<c-y>"
+end
+local function insert_only_match_accept_keys()
+  return vim.fn.pumvisible() == 1
+    and only_match_accept_keys(vim.fn.complete_info({ "matches", "selected" }), "<c-n>")
+end
+local function cmdline_only_match_accept_keys()
+  return vim.fn.wildmenumode() == 1 and only_match_accept_keys(vim.fn.cmdcomplete_info(), "<c-z>")
+end
+local function accept_only_match_later(get_keys)
+  vim.schedule(function()
+    local keys = get_keys()
+    if keys then
+      vim.api.nvim_feedkeys(vim.keycode(keys), "n", false)
+    end
+  end)
+end
+
+-- Neovim 既定の <tab> にあるスニペットジャンプは上書きで消えるため、同じ判定をここに入れる。
 vim.keymap.set("i", "<tab>", function()
-  if vim.fn.pumvisible() == 0 and vim.snippet.active({ direction = 1 }) then
+  if vim.fn.pumvisible() == 1 then
+    return insert_only_match_accept_keys() or "<c-n>"
+  end
+  if vim.snippet.active({ direction = 1 }) then
     return "<cmd>lua vim.snippet.jump(1)<cr>"
   end
+  accept_only_match_later(insert_only_match_accept_keys)
   return "<c-n>"
-end, { expr = true, desc = "Open or select next completion, or jump snippet" })
+end, { expr = true, desc = "Open, select or accept the only completion, or jump snippet" })
 vim.keymap.set("i", "<s-tab>", function()
   if vim.fn.pumvisible() == 0 and vim.snippet.active({ direction = -1 }) then
     return "<cmd>lua vim.snippet.jump(-1)<cr>"
@@ -72,6 +100,17 @@ end, { expr = true, desc = "Open or select previous completion, or jump snippet 
 vim.keymap.set("c", "<esc>", function()
   return vim.fn.wildmenumode() == 1 and "<c-e>" or "<c-c>"
 end, { expr = true, desc = "Close the completion" })
+-- マッピングから送った <tab> は補完を始めないので 'wildcharm' の <c-z> を送る。
+vim.keymap.set("c", "<tab>", function()
+  if vim.fn.getcmdcompltype() == "" then
+    return "<tab>"
+  end
+  if vim.fn.wildmenumode() == 1 then
+    return cmdline_only_match_accept_keys() or "<c-z>"
+  end
+  accept_only_match_later(cmdline_only_match_accept_keys)
+  return "<c-z>"
+end, { expr = true, desc = "Open, select or accept the only completion" })
 vim.keymap.set("c", "<cr>", function()
   return vim.fn.wildmenumode() == 1 and vim.fn.cmdcomplete_info().selected ~= -1 and "<c-y>"
     or "<cr>"

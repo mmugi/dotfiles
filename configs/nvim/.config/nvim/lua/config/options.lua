@@ -60,4 +60,5 @@ vim.opt.updatetime = 500
 vim.opt.wildmode = "noselect:full"
 vim.opt.wildoptions = "pum,fuzzy"
 vim.opt.wildmenu = true
+vim.opt.wildcharm = vim.keycode("<c-z>"):byte()
 vim.opt.cmdwinheight = 15

@@ -117,14 +117,14 @@ end
 -- <c-e> で閉じるか <c-y> で確定したら、次に <tab> を押すまで止める。
 -- ディレクトリを確定したときは止めずに、その中身を出す。
 local cmdline_autocomplete_enabled = true
-local tab = vim.keycode("<tab>")
+local wildcharm = vim.keycode("<c-z>")
 local close = vim.keycode("<c-e>")
 local accept = vim.keycode("<c-y>")
 vim.on_key(function(key)
   if vim.fn.getcmdtype() ~= ":" then
     return
   end
-  if key == tab then
+  if key == wildcharm then
     cmdline_autocomplete_enabled = true
   elseif (key == close or key == accept) and vim.fn.wildmenumode() == 1 then
     local info = vim.fn.cmdcomplete_info()
