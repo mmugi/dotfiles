@@ -1,4 +1,5 @@
 {
+  "dropbar.nvim": { "branch": "master", "commit": "3b82a6fe9a3b600c7f897df90a562ff44f58f4f5" },
   "gitsigns.nvim": { "branch": "main", "commit": "166c03131e6a3528f692dd89f37668d991f17baa" },
   "incline.nvim": { "branch": "main", "commit": "debd628e9395f7a9da57bdc31ce75ca6b40a880b" },
   "lazy.nvim": { "branch": "main", "commit": "306a05526ada86a7b30af95c5cc81ffba93fef97" },

@@ -8,6 +8,9 @@ return {
   },
   opts = {
     window = {
+      -- winbar に被らないようにする。
+      margin = { vertical = 0 },
+      overlap = { borders = false },
       padding = 0,
       placement = {
         horizontal = "right",

@@ -21,6 +21,17 @@ return {
       groups.InclineModified = { fg = palette.pink }
       groups.InclineConflict = { fg = palette.red, bold = true }
 
+      groups.DropBarIconUIPickPivot = { fg = palette.folly }
+      groups.DropBarPreview = { link = "CurSearch" }
+      groups.DropBarMenuThumb = { bg = palette.cyan }
+      groups.DropBarMenuCurrentContext = { fg = palette.cyan, bg = palette.graphite }
+      groups.DropBarMenuHoverEntry = { fg = palette.black, bg = palette.cyan, bold = true }
+      groups.DropBarIconUISeparator = { link = "NonText" }
+      groups.DropBarIconUISeparatorMenu = { link = "NonText" }
+      groups.DropBarIconUIIndicator = { link = "NonText" }
+      groups.DropBarMenuHoverIcon = { fg = palette.graphite, bg = palette.blue }
+      groups.DropBarFzfMatch = { fg = palette.black, bg = palette.pure_white }
+
       groups.ScrollbarTrack = { link = "Normal" }
       groups.ScrollbarThumb = { bg = palette.graphite }
       groups.ScrollbarSearch = { fg = palette.lime }
