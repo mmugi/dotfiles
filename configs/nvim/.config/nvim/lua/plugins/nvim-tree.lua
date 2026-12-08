@@ -22,7 +22,7 @@ return {
       desc = "NvimTree focus toggle",
       mode = "n",
     },
-    { "<leader>E", "<cmd>NvimTreeClose<cr>", desc = "NvimTree close", mode = "n" },
+    { "<leader>E", "<cmd>NvimTreeToggle<cr>", desc = "NvimTree toggle", mode = "n" },
   },
   opts = function()
     -- ディレクトリ: 配下のファイルに変更がある場合はドットを表示
