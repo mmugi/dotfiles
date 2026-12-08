@@ -83,7 +83,7 @@ return {
 
       local xy = status.file
       local l = xy and letter(xy)
-      if not l then
+      if not xy or not l then
         return nil
       end
       -- 作業ツリーに変更がなくステージだけの場合は、変更の種類ではなくステージ済みの色にする
@@ -93,6 +93,7 @@ return {
 
     -- 組み込みの "Git" デコレーターの代わりに、git の状態の表示を制御する。
     -- git_icon() の結果を、右端の記号(icons)と名前の色(highlight_group)の両方に使用する。
+    ---@class (exact) GitLetterDecorator: nvim_tree.api.Decorator
     local GitLetterDecorator = require("nvim-tree.api").Decorator:extend()
 
     function GitLetterDecorator:new()
@@ -124,7 +125,7 @@ return {
         vim.keymap.set("n", "<RightMouse>", "<LeftMouse>", { buffer = bufnr, desc = "Move cursor" })
         local api = require("nvim-tree.api")
         vim.keymap.set("n", "o", function()
-          local node = api.tree.get_node_under_cursor()
+          local node = api.tree.get_node_under_cursor() --[[@as nvim_tree.api.DirectoryNode?]]
           -- ディレクトリ（へのリンク）以外では何もしない。
           if not (node and node.nodes) then
             return
@@ -140,7 +141,7 @@ return {
           return icon ~= nil and icon.str ~= ""
         end
         vim.keymap.set("n", "O", function()
-          local node = api.tree.get_node_under_cursor()
+          local node = api.tree.get_node_under_cursor() --[[@as nvim_tree.api.DirectoryNode?]]
           if not (node and node.nodes) then
             return
           end
