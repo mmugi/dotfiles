@@ -102,9 +102,6 @@ vim.keymap.set("c", "<esc>", function()
 end, { expr = true, desc = "Close the completion" })
 -- マッピングから送った <tab> は補完を始めないので 'wildcharm' の <c-z> を送る。
 vim.keymap.set("c", "<tab>", function()
-  if vim.fn.getcmdcompltype() == "" then
-    return "<tab>"
-  end
   if vim.fn.wildmenumode() == 1 then
     return cmdline_only_match_accept_keys() or "<c-z>"
   end
