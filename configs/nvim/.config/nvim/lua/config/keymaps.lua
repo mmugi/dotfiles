@@ -1,7 +1,5 @@
 vim.keymap.set({ "n", "x" }, "c", '"_c')
 vim.keymap.set({ "n", "x" }, "C", '"_C')
-vim.keymap.set({ "n", "x" }, "s", '"_s')
-vim.keymap.set({ "n", "x" }, "S", '"_S')
 vim.keymap.set({ "n", "x" }, "x", '"_x')
 vim.keymap.set({ "n", "x" }, "X", '"_X')
 vim.keymap.set("x", "p", "P")
@@ -16,6 +14,137 @@ vim.keymap.set("n", "<c-g>", "2<c-g>", { desc = "Show file info with full path a
 
 vim.keymap.set("x", "<c-c>", "y", { desc = "Copy" })
 vim.keymap.set("x", "<c-r>", "P", { desc = "Replace with the clipboard" })
+vim.keymap.set("n", "s", "<Nop>")
+vim.keymap.set({ "n", "x" }, "S", "<Nop>")
+local surround_pairs = { ["("] = ")", ["["] = "]", ["{"] = "}", ["<"] = ">" }
+local surround_quotes = { ['"'] = true, ["'"] = true, ["`"] = true }
+
+---0 始まりの { row, col }
+---@alias SurroundPos [integer, integer]
+
+---@class Surrounding
+---@field open_pos SurroundPos
+---@field close_pos SurroundPos
+
+---@param prompt string
+---@return string?
+local function ask_surround_char(prompt)
+  vim.api.nvim_echo({ { prompt, "Question" } }, false, {})
+  local ok, char = pcall(vim.fn.getcharstr, -1, { cursor = "msg" })
+  vim.api.nvim_echo({ { "" } }, false, {})
+  if not ok or char == vim.keycode("<esc>") then
+    return nil
+  end
+  return char
+end
+---@param pos SurroundPos
+---@return string
+local function char_at(pos)
+  return vim.api.nvim_buf_get_text(0, pos[1], pos[2], pos[1], pos[2] + 1, {})[1]
+end
+---@param pos SurroundPos
+---@param char string
+local function replace_char_at(pos, char)
+  vim.api.nvim_buf_set_text(0, pos[1], pos[2], pos[1], pos[2] + 1, { char })
+end
+---@param char string
+---@return Surrounding?
+local function find_surrounding(char)
+  -- 囲いの対の判定はテキストオブジェクトに任せる。
+  -- クォートは前後の空白を含まない 2i"、カッコは a( で選択する。
+  local open_char, close_char, text_object
+  if surround_quotes[char] then
+    open_char, close_char, text_object = char, char, "2i" .. char
+  else
+    for open, close in pairs(surround_pairs) do
+      if char == open or char == close then
+        open_char, close_char, text_object = open, close, "a" .. open
+        break
+      end
+    end
+  end
+  if not text_object then
+    vim.notify("Unsupported surrounding: " .. char, vim.log.levels.WARN)
+    return nil
+  end
+  local view = vim.fn.winsaveview()
+  vim.cmd.normal({ "v" .. text_object, bang = true })
+  local selection_start, selection_end = vim.fn.getpos("v"), vim.fn.getpos(".")
+  vim.cmd.normal({ vim.keycode("<esc>"), bang = true })
+  vim.fn.winrestview(view)
+  local open_pos = { selection_start[2] - 1, selection_start[3] - 1 }
+  local close_pos = { selection_end[2] - 1, selection_end[3] - 1 }
+  -- テキストオブジェクトでの選択に該当しない場合、カーソル位置の1文字だけが選ばれた状態となるため、
+  -- 選択文字列の両端が別の位置の囲いかどうかで判定する。
+  if
+    (open_pos[1] == close_pos[1] and open_pos[2] >= close_pos[2])
+    or char_at(open_pos) ~= open_char
+    or char_at(close_pos) ~= close_char
+  then
+    vim.notify("Surrounding not found: " .. char, vim.log.levels.WARN)
+    return nil
+  end
+  return { open_pos = open_pos, close_pos = close_pos }
+end
+---@param surrounding Surrounding
+---@param open_char string
+---@param close_char string
+local function replace_surrounding(surrounding, open_char, close_char)
+  -- 後ろの囲いから置き換えることで、前の囲い文字の座標がずれないようにする。
+  replace_char_at(surrounding.close_pos, close_char)
+  replace_char_at(surrounding.open_pos, open_char)
+  vim.api.nvim_win_set_cursor(0, { surrounding.open_pos[1] + 1, surrounding.open_pos[2] })
+end
+-- 矩形選択は行ごとに囲む。
+vim.keymap.set("x", "s", function()
+  local mode = vim.fn.mode()
+  local regions = vim.fn.getregionpos(vim.fn.getpos("v"), vim.fn.getpos("."), { type = mode })
+  vim.cmd.normal({ vim.keycode("<esc>"), bang = true })
+  local open_char = ask_surround_char("Which character to surround with? ")
+  if not open_char then
+    return
+  end
+  local close_char = surround_pairs[open_char] or open_char
+  if mode ~= vim.keycode("<c-v>") then
+    regions = { { regions[1][1], regions[#regions][2] } }
+  end
+  for _, region in ipairs(regions) do
+    local start_row, start_col = region[1][2] - 1, region[1][3] - 1
+    local end_row, end_col = region[2][2] - 1, region[2][3]
+    vim.api.nvim_buf_set_text(0, end_row, end_col, end_row, end_col, { close_char })
+    vim.api.nvim_buf_set_text(0, start_row, start_col, start_row, start_col, { open_char })
+  end
+end, { desc = "Surround the selection" })
+vim.keymap.set("n", "sd", function()
+  local char = ask_surround_char("Which surrounding to delete? ")
+  if not char then
+    return
+  end
+  local surrounding = find_surrounding(char)
+  if surrounding then
+    replace_surrounding(surrounding, "", "")
+  end
+end, { desc = "Delete the surrounding" })
+vim.keymap.set("n", "sr", function()
+  local char = ask_surround_char("Which surrounding to replace? ")
+  if not char then
+    return
+  end
+  local surrounding = find_surrounding(char)
+  if not surrounding then
+    return
+  end
+  local namespace = vim.api.nvim_create_namespace("surround")
+  local close_pos = surrounding.close_pos
+  vim.hl.range(0, namespace, "IncSearch", surrounding.open_pos, { close_pos[1], close_pos[2] + 1 })
+  vim.cmd.redraw()
+  local open_char = ask_surround_char("Which character to replace it with? ")
+  vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
+  if open_char then
+    replace_surrounding(surrounding, open_char, surround_pairs[open_char] or open_char)
+  end
+end, { desc = "Replace the surrounding" })
+
 vim.keymap.set("n", "<leader>yp", function()
   vim.fn.setreg("+", vim.fn.expand("%:p"))
 end, { desc = "Copy the absolute path" })
