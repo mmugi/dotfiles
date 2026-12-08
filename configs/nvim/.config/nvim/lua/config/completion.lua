@@ -105,6 +105,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 -- 現状枠がつかず、'winborder' などのオプションから制御できない。
 -- nvim__complete_set は内部用の API のため、nvim の更新で壊れる可能性あり。
 local complete_set = vim.api.nvim__complete_set
+---@diagnostic disable-next-line: duplicate-set-field
 vim.api.nvim__complete_set = function(...)
   local result = complete_set(...)
   if result and result.winid and vim.o.winborder ~= "" then
