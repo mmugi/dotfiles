@@ -8,8 +8,12 @@ return {
   },
   opts = {
     providers = {
-      cursor = false,
+      cursor = { scrollbar = false },
       gitsigns = true,
+      qflist = true,
+      loclist = true,
+      jumplist = { scrollbar = false },
+      treesitter = false,
     },
     scrollbar = {
       profiles = {
@@ -35,15 +39,24 @@ return {
       layout = {
         columns = {
           { "track", { types = { "Mark", "GitAdd", "GitChange", "GitDelete" } } },
-          { "track", "thumb", { types = { "Search", "Error", "Warn" } } },
+          { "track", "thumb", { types = { "Warn", "Error", "Qflist", "Loclist", "Search" } } },
         },
       },
       marks = {
+        Search = { priority = 0 },
+        Loclist = { priority = 1 },
         Error = { text = "•" },
         Warn = { text = "•" },
         Info = { text = "•" },
         Hint = { text = "•" },
         GitDelete = { text = "┃" },
+      },
+    },
+    minimap = {
+      enabled = true,
+      show = false,
+      window = {
+        border = "rounded",
       },
     },
     glance = {
