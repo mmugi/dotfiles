@@ -76,5 +76,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // カーソル色はそのまま使う。macOS の初期設定 (alpha-blending = native) では、
     // 画面と同じ色空間で渡される。linear 系の設定では色がずれる。
-    fragColor.rgb = mix(fragColor.rgb, iCurrentCursorColor.rgb, alpha);
+    // alpha も一緒に混ぜる。rgb だけだと背景の透明度が尻尾に残り、
+    // 背景が透明な所 (macos-glass-* など) では文字の上でしか尻尾が見えない。
+    fragColor = mix(fragColor, vec4(iCurrentCursorColor.rgb, 1.0), alpha);
 }
