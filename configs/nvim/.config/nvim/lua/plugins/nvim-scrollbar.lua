@@ -5,6 +5,7 @@ return {
     { "<leader>j", "<cmd>ScrollbarJump<cr>", desc = "Scrollbar jump", mode = "n" },
     { "<leader>J", "<cmd>ScrollbarPeek<cr>", desc = "Scrollbar peek", mode = "n" },
     { "<leader>k", "<cmd>ScrollbarGlance<cr>", desc = "Scrollbar glance", mode = "n" },
+    { "<leader>m", "<cmd>MinimapToggle<cr>", desc = "Minimap toggle", mode = "n" },
   },
   opts = {
     providers = {
