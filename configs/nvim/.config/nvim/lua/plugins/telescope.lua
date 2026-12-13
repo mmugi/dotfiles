@@ -122,6 +122,16 @@ return {
       registers = { theme = "dropdown" },
       keymaps = { theme = "dropdown" },
       filetypes = { theme = "dropdown" },
+      quickfixhistory = {
+        attach_mappings = function()
+          require("telescope.actions.set").select:replace(function(prompt_bufnr)
+            local nr = require("telescope.actions.state").get_selected_entry().nr
+            require("telescope.actions").close(prompt_bufnr)
+            vim.cmd(nr .. "chistory")
+          end)
+          return true
+        end,
+      },
     },
   },
   config = function(_, opts)
