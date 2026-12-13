@@ -9,6 +9,22 @@ vim.keymap.set("n", "<leader>n", "<cmd>tabnext<cr>")
 vim.keymap.set("n", "<leader>p", "<cmd>tabprevious<cr>")
 vim.keymap.set("n", "<leader><leader>", "<cmd>buffers<cr>")
 vim.keymap.set("n", "<leader>c", "<cmd>set cursorcolumn!<cr>", { desc = "Toggle cursorcolumn" })
+-- 空のリストはウィンドウを開かずに通知。
+local function toggle_list_window(cmd_prefix, list_name, list)
+  if list.winid ~= 0 then
+    vim.cmd(cmd_prefix .. "close")
+  elseif list.size == 0 then
+    vim.notify("No " .. list_name, vim.log.levels.WARN)
+  else
+    vim.cmd(cmd_prefix .. "open")
+  end
+end
+vim.keymap.set("n", "<leader>ll", function()
+  toggle_list_window("l", "location list", vim.fn.getloclist(0, { winid = 0, size = 0 }))
+end, { desc = "Toggle the location list window" })
+vim.keymap.set("n", "<leader>lq", function()
+  toggle_list_window("c", "quickfix list", vim.fn.getqflist({ winid = 0, size = 0 }))
+end, { desc = "Toggle the quickfix window" })
 vim.keymap.set("n", "<esc><esc>", "<cmd>nohlsearch<cr>")
 vim.keymap.set("n", "<c-g>", "2<c-g>", { desc = "Show file info with full path and buffer number" })
 
