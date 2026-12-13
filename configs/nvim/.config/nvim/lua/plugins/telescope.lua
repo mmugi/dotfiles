@@ -151,6 +151,22 @@ return {
     require("telescope").setup(opts)
     pcall(require("telescope").load_extension, "fzf")
 
+    -- 絞り込みは generic_sorter に任せ、スコアを一定にして履歴の順に並べる
+    local builtin = require("telescope.builtin")
+    for _, name in ipairs({ "command_history", "search_history" }) do
+      local picker = builtin[name]
+      builtin[name] = function(picker_opts)
+        picker_opts = picker_opts or {}
+        local sorter = require("telescope.config").values.generic_sorter(picker_opts)
+        local score = sorter.scoring_function
+        sorter.scoring_function = function(...)
+          return score(...) < 0 and -1 or 1
+        end
+        picker_opts.sorter = sorter
+        picker(picker_opts)
+      end
+    end
+
     vim.api.nvim_create_autocmd("FileType", {
       pattern = "TelescopePrompt",
       callback = function()
