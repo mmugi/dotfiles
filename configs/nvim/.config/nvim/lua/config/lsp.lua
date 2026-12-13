@@ -2,6 +2,7 @@ vim.lsp.enable({ "lua_ls", "bashls" })
 
 vim.diagnostic.config({
   severity_sort = true,
+  signs = false,
 })
 
 -- カーソル下のシンボルの参照をハイライトする。
