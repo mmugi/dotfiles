@@ -56,9 +56,8 @@ return {
     { "<leader>gS", "<cmd>Telescope git_stash<cr>", desc = "Telescope git stash", mode = "n" },
     { "<leader>M", "<cmd>Telescope man_pages<cr>", desc = "Telescope man pages", mode = "n" },
     { "<leader>H", "<cmd>Telescope help_tags<cr>", desc = "Telescope help tags", mode = "n" },
-    { "<leader>r", "<cmd>Telescope registers<cr>", desc = "Telescope registers", mode = "n" },
     {
-      "<leader>:",
+      "<leader>r",
       "<cmd>Telescope command_history<cr>",
       desc = "Telescope command history",
       mode = "n",
