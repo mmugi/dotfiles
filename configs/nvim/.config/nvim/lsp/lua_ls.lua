@@ -21,6 +21,8 @@ return {
         },
       },
       hint = { enable = true },
+      -- 文字列やコメントで出す単語の候補は日本語の文ごと1語になるので切る。単語はバッファの補完で出る。
+      completion = { showWord = "Disable" },
     },
   },
 }
