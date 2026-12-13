@@ -80,7 +80,7 @@ return {
       end,
     })
     local dropbar_api = require("dropbar.api")
-    vim.keymap.set("n", "<leader>l", dropbar_api.pick, { desc = "Pick symbols in winbar" })
+    vim.keymap.set("n", "<leader>b", dropbar_api.pick, { desc = "Pick symbols in winbar" })
     vim.keymap.set(
       "n",
       "[f",
