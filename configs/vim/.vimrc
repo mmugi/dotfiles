@@ -33,6 +33,13 @@ set hidden
 set splitbelow
 set splitright
 
+" 8 terminal
+" do not use the kitty keyboard protocol: https://github.com/vim/vim/issues/11811
+if exists('+keyprotocol')
+  set keyprotocol=
+  let &term = &term
+endif
+
 " 9 using the mouse
 set mouse=a
 " vim cannot tell that tmux supports sgr and stays at xterm, which reports no drags
