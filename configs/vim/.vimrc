@@ -1,6 +1,7 @@
 " :options
 
 " 24 multi-byte characters
+" before any line with non-ascii characters, such as listchars
 set encoding=utf-8
 scriptencoding utf-8
 
@@ -101,10 +102,12 @@ nnoremap <silent> <leader>m
   \ :exec &mouse!="" ? "set mouse=" : "set mouse=a"<cr>
   \ :echo 'mouse:'.(&mouse!='' ? 'enabled' : 'disabled')<cr>
 
+" in the wildmenu, <esc> and <cr> only cancel or accept the selection and stay in the command line
 " <esc> sent from a mapping executes the command, so quit with <c-c>
 cnoremap <expr> <esc> wildmenumode() ? "\<c-e>" : "\<c-c>"
 cnoremap <expr> <cr> wildmenumode() ? "\<c-y>" : "\<cr>"
 
+" emacs-like cursor movement and deletion in the command line
 cnoremap <c-b> <left>
 cnoremap <c-f> <right>
 cnoremap <c-a> <home>
