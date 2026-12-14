@@ -187,6 +187,7 @@ return {
         },
       },
       modified = { enable = true },
+      filters = { git_ignored = false },
       actions = {
         -- 既定で "shadow" となるため、winborder 設定への参照に変更。
         file_popup = { open_win_config = { border = vim.o.winborder } },
