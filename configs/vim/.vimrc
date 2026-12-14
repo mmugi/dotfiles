@@ -51,7 +51,9 @@ set clipboard=unnamed,unnamedplus
 " 13 editing text
 set backspace=indent,eol,start
 set nrformats=bin,hex
-silent! set completeopt=menu,menuone,noinsert,fuzzy,popup
+set completeopt=menu,menuone,noinsert
+silent! set completeopt+=popup
+silent! set completeopt+=fuzzy
 
 " 14 tabs and indenting
 set tabstop=4
@@ -67,7 +69,8 @@ set ttimeout ttimeoutlen=50
 " 20 command line editing
 set wildmenu
 silent! set wildmode=longest,full
-silent! set wildoptions=pum,fuzzy
+silent! set wildoptions=pum
+silent! set wildoptions+=fuzzy
 
 " highlight trailing whitespace in normal file buffers
 highlight default link ErrTrailingWhitespace Error
