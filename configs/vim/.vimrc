@@ -104,7 +104,7 @@ xnoremap s "_s
 xnoremap S "_S
 xnoremap x "_x
 xnoremap X "_X
-xnoremap p "_dP
+xnoremap p P
 
 nnoremap <silent> <esc><esc> :nohlsearch<cr>
 
