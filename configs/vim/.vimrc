@@ -107,6 +107,7 @@ xnoremap X "_X
 xnoremap p P
 
 nnoremap <silent> <esc><esc> :nohlsearch<cr>
+nnoremap <c-g> 2<c-g>
 
 nnoremap <silent> <leader>m
   \ :exec &mouse!="" ? "set mouse=" : "set mouse=a"<cr>
