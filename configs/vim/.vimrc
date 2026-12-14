@@ -111,6 +111,7 @@ nnoremap <c-g> 2<c-g>
 
 nnoremap <silent> <leader>m
   \ :exec &mouse!="" ? "set mouse=" : "set mouse=a"<cr>
+  \:let &number = &mouse != ''<cr>
   \:echo 'mouse:'.(&mouse!='' ? 'enabled' : 'disabled')<cr>
 
 " in the wildmenu, <esc> and <cr> only cancel or accept the selection and stay in the command line
