@@ -114,10 +114,13 @@ nnoremap <silent> <leader>m
   \:let &number = &mouse != ''<cr>
   \:echo 'mouse:'.(&mouse!='' ? 'enabled' : 'disabled')<cr>
 
-" in the wildmenu, <esc> and <cr> only cancel or accept the selection and stay in the command line
-" <esc> sent from a mapping executes the command, so quit with <c-c>
-cnoremap <expr> <esc> wildmenumode() ? "\<c-e>" : "\<c-c>"
+" in the wildmenu, <cr> only accepts the selection and stays in the command line
 cnoremap <expr> <cr> wildmenumode() ? "\<c-y>" : "\<cr>"
+
+" disabled: before 8.2.4551, mapping <esc> breaks keys sent as escape sequences, such as arrow keys
+" in the wildmenu, <esc> only cancels the selection and stays in the command line
+" <esc> sent from a mapping executes the command, so quit with <c-c>
+"cnoremap <expr> <esc> wildmenumode() ? "\<c-e>" : "\<c-c>"
 
 " emacs-like cursor movement and deletion in the command line
 cnoremap <c-b> <left>
