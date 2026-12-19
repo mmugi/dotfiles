@@ -5,7 +5,7 @@ set -ueo pipefail
 # Claude Code のフックから呼ばれ、デスクトップ通知を出す。
 # フックの入力 JSON は標準入力で渡される。
 #
-# usage: notify.sh <notification|stop>
+# usage: notify.sh <notification|stop|stop_failure>
 #
 # lib/bash の共通ライブラリは読み込まない。import.sh は DOTFILES_PATH を要求するが
 # フックの実行環境にその変数は無く、msg/theme は標準出力へ書くためフックの
@@ -75,10 +75,16 @@ main() {
     stop)
       title="${APP_NAME} Stop"
       body='Response completed'
-      sound='Submarine'
+      sound='Glass'
+      ;;
+    stop_failure)
+      # API エラーでターンが終わると Stop の代わりに発火する。本文はエラー文。
+      title="${APP_NAME} StopFailure"
+      body="$(_json_field "$payload" '.last_assistant_message // empty')"
+      sound='Bottle'
       ;;
     *)
-      printf 'usage: %s <notification|stop>\n' "$(basename -- "$0")" >&2
+      printf 'usage: %s <notification|stop|stop_failure>\n' "$(basename -- "$0")" >&2
       return 1
       ;;
   esac

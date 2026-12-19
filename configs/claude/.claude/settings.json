@@ -11,6 +11,7 @@
   "hooks": {
     "Notification": [
       {
+        "matcher": "permission_prompt|elicitation_dialog|elicitation_url_dialog",
         "hooks": [
           {
             "type": "command",
@@ -26,6 +27,17 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/notify.sh\" stop",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/notify.sh\" stop_failure",
             "async": true
           }
         ]
