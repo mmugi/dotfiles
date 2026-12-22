@@ -48,6 +48,7 @@ git_usable() {
 
   local git
   git=$(command -v git 2>/dev/null) || return 1
+  [ "$(uname)" = Darwin ] || return 0
   case "$git" in
     /usr/bin/git) xcode-select -p >/dev/null 2>&1 ;;
     *) return 0 ;;
