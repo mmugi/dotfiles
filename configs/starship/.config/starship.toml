@@ -46,7 +46,6 @@ format = '[$branch]($style)'
 style = 'gray'
 
 [git_commit]
-commit_hash_length = 7
 format = '[#$hash(:$tag)]($style) '
 style = 'yellow'
 tag_disabled = false
@@ -63,7 +62,6 @@ format = """
   [$deleted](red)\
   [$renamed](turquoise)\
   [$modified](pink)\
-  [$typechanged](gray)\
   [$staged](turquoise)\
   [$untracked](gray)\
   [$ahead_behind](sky)\
@@ -75,13 +73,11 @@ conflicted = '!'
 deleted = '-'
 renamed = '~'
 modified = '*'
-typechanged = ''
 staged = '+'
 untracked = '?'
 stashed = '='
 
 [hostname]
-ssh_only = true
 format = '[@$hostname]($style)'
 style = 'none'
 
@@ -118,6 +114,5 @@ utc_time_offset = '+9'
 
 [username]
 format = '[$user]($style)'
-show_always = false
 style_user = 'none'
 style_root = 'bold red'
