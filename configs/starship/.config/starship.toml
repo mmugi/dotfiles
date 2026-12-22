@@ -1,7 +1,6 @@
 # starship configs
 
 format = """
-$time\
 ($username$hostname )\
 $directory\
 $git_branch\
@@ -11,13 +10,10 @@ $git_state\
 (\
   (${env_var.KUBECTL_ENV} )\
 )\
-$battery\
-$shlvl\
 $character\
 """
 
 right_format = """
-$cmd_duration\
 $status\
 """
 
@@ -85,13 +81,9 @@ untracked = '?'
 stashed = '='
 
 [hostname]
-disabled = false
 ssh_only = true
 format = '[@$hostname]($style)'
 style = 'none'
-
-[line_break]
-disabled = false
 
 [palettes.mypalette]
 blue = '#417cff'
@@ -119,7 +111,6 @@ style = 'bold red'
 pipestatus = true
 
 [time]
-disabled = true
 format = '[\[$time\]]($style) '
 style = 'none'
 time_format = '%Y-%m-%dT%H:%M:%S%z'
