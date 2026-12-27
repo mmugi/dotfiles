@@ -87,7 +87,7 @@ return {
         horizontal = { preview_width = 0.55, preview_cutoff = 0 },
         vertical = { preview_height = 0.4, mirror = true, preview_cutoff = 0 },
       },
-      selection_caret = "* ",
+      multi_icon = "*",
       entry_prefix = "  ",
       --path_display = {
       --  filename_first = { reverse_directories = false }
