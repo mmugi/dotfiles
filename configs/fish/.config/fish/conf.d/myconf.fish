@@ -22,6 +22,7 @@ end
 if command -q fzf
     test -r ~/.config/fzf/fzfrc; and set -gx FZF_DEFAULT_OPTS_FILE ~/.config/fzf/fzfrc
     set -g FZF_ALT_C_COMMAND ''
+    set -g FZF_CTRL_R_OPTS '--no-sort --no-multi --with-nth=3..'
     fzf --fish | source
 
     if command -q ghq

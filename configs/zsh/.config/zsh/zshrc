@@ -46,6 +46,7 @@ fi
 if command -v fzf >/dev/null; then
   [[ -r "${HOME}/.config/fzf/fzfrc" ]] && export FZF_DEFAULT_OPTS_FILE="${HOME}/.config/fzf/fzfrc"
   FZF_ALT_C_COMMAND=''
+  FZF_CTRL_R_OPTS='--no-sort --no-multi --with-nth=2.. --nth=..'
   source <(fzf --zsh)
 
   if command -v ghq >/dev/null; then
