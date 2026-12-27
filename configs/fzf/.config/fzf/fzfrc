@@ -1,2 +1,10 @@
 --bind=ctrl-j:ignore
 --bind=ctrl-k:kill-line
+--height=40%
+--layout=reverse
+--color=dark,prompt:#fe0045,pointer:#fe0045,marker:#fe0045,spinner:#fe0045,info:#fe0045,hl:#fe0045,hl+:#fe0045,scrollbar:#fe0045
+--highlight-line
+--prompt=/
+--pointer='>'
+--gutter=' '
+--marker=*
