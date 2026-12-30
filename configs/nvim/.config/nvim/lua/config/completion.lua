@@ -54,14 +54,14 @@ vim.api.nvim_create_autocmd("InsertCharPre", {
 })
 
 -- LSP の候補は vim.fn.complete() で届き、そこからはバッファの単語を集め直さない。
--- LSP の候補が全部外れると、何も出ないまま補完が続くので、止めて <c-n> で集め直す。
--- <c-e> は補完が終わったあとに届くと下の行の文字を入れるので、文字を変えない <c-x><c-z> で止める。
+-- LSP の候補が全部外れると、何も出ないまま補完が続くので、止めて <C-n> で集め直す。
+-- <C-e> は補完が終わったあとに届くと下の行の文字を入れるので、文字を変えない <C-x><C-z> で止める。
 vim.api.nvim_create_autocmd("TextChangedI", {
   group = vim.api.nvim_create_augroup("lsp_completion_empty", { clear = true }),
   callback = function()
     if vim.fn.complete_info({ "mode" }).mode == "eval" and vim.fn.pumvisible() == 0 then
-      local restart = vim.o.autocomplete and "<c-n>" or ""
-      vim.api.nvim_feedkeys(vim.keycode("<c-x><c-z>" .. restart), "n", false)
+      local restart = vim.o.autocomplete and "<C-n>" or ""
+      vim.api.nvim_feedkeys(vim.keycode("<C-x><C-z>" .. restart), "n", false)
     end
   end,
 })
@@ -115,12 +115,12 @@ vim.api.nvim__complete_set = function(...)
 end
 
 -- コマンドラインモードで打つたびに wildmenu を出し直すことでインクリメンタルに補完する。
--- <c-e> で閉じるか <c-y> で確定したら、次に <tab> を押すまで止める。
+-- <C-e> で閉じるか <C-y> で確定したら、次に <Tab> を押すまで止める。
 -- ディレクトリを確定したときは止めずに、その中身を出す。
 local cmdline_autocomplete_enabled = true
-local wildcharm = vim.keycode("<c-z>")
-local close = vim.keycode("<c-e>")
-local accept = vim.keycode("<c-y>")
+local wildcharm = vim.keycode("<C-z>")
+local close = vim.keycode("<C-e>")
+local accept = vim.keycode("<C-y>")
 vim.on_key(function(key)
   if vim.fn.getcmdtype() ~= ":" then
     return

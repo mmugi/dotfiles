@@ -6,7 +6,7 @@ return {
   cmd = { "NvimTreeToggle", "NvimTreeFindFile" },
   keys = {
     {
-      "<leader>e",
+      "<Leader>e",
       function()
         if vim.bo.filetype == "NvimTree" then
           vim.cmd.wincmd("p")
@@ -22,7 +22,7 @@ return {
       desc = "NvimTree focus toggle",
       mode = "n",
     },
-    { "<leader>E", "<cmd>NvimTreeToggle<cr>", desc = "NvimTree toggle", mode = "n" },
+    { "<Leader>E", "<Cmd>NvimTreeToggle<CR>", desc = "NvimTree toggle", mode = "n" },
   },
   opts = function()
     -- ディレクトリ: 配下のファイルに変更がある場合はドットを表示

@@ -61,12 +61,12 @@ return {
       menu:click_on(opens_submenu and indicator or component, nil, 1, "l")
     end
     require("dropbar").setup(opts)
-    -- <esc><esc> の割り当てがあるので、opts の keymaps では <esc> が待たされる。
-    -- dropbar は nowait を付けられないため、既定の <esc> を false で消して自分で割り当てる。
+    -- <Esc><Esc> の割り当てがあるので、opts の keymaps では <Esc> が待たされる。
+    -- dropbar は nowait を付けられないため、既定の <Esc> を false で消して自分で割り当てる。
     vim.api.nvim_create_autocmd("FileType", {
       pattern = "dropbar_menu",
       callback = function(args)
-        vim.keymap.set("n", "<esc>", function()
+        vim.keymap.set("n", "<Esc>", function()
           local utils = require("dropbar.utils")
           utils.menu.exec("close")
           utils.bar.exec("update_current_context_hl")
@@ -80,7 +80,7 @@ return {
       end,
     })
     local dropbar_api = require("dropbar.api")
-    vim.keymap.set("n", "<leader>b", dropbar_api.pick, { desc = "Pick symbols in winbar" })
+    vim.keymap.set("n", "<Leader>b", dropbar_api.pick, { desc = "Pick symbols in winbar" })
     vim.keymap.set(
       "n",
       "[f",

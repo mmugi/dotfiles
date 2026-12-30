@@ -2,9 +2,9 @@ return {
   "petertriho/nvim-scrollbar",
   lazy = false,
   keys = {
-    { "<leader>J", "<cmd>ScrollbarPeek<cr>", desc = "Scrollbar peek", mode = "n" },
-    { "<leader>k", "<cmd>ScrollbarGlance<cr>", desc = "Scrollbar glance", mode = "n" },
-    { "<leader>m", "<cmd>MinimapToggle<cr>", desc = "Minimap toggle", mode = "n" },
+    { "<Leader>J", "<Cmd>ScrollbarPeek<CR>", desc = "Scrollbar peek", mode = "n" },
+    { "<Leader>k", "<Cmd>ScrollbarGlance<CR>", desc = "Scrollbar glance", mode = "n" },
+    { "<Leader>m", "<Cmd>MinimapToggle<CR>", desc = "Minimap toggle", mode = "n" },
   },
   opts = {
     providers = {
@@ -74,7 +74,7 @@ return {
       builtin = {
         keys = {
           preview = {
-            focus_list = "<tab>",
+            focus_list = "<Tab>",
           },
         },
       },

@@ -8,7 +8,7 @@ return {
   },
   keys = {
     {
-      "<leader>j",
+      "<Leader>j",
       mode = { "n", "x", "o" },
       function()
         -- backdrop が LSP の参照ハイライトの bg に重なると文字が読めない

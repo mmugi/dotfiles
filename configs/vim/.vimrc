@@ -88,7 +88,7 @@ augroup vimrc_trailing_whitespace
 augroup END
 
 " keymaps
-let mapleader = "\<space>"
+let mapleader = "\<Space>"
 let maplocalleader = "\\"
 
 nnoremap c "_c
@@ -106,25 +106,25 @@ xnoremap x "_x
 xnoremap X "_X
 xnoremap p P
 
-nnoremap <silent> <esc><esc> :nohlsearch<cr>
-nnoremap <c-g> 2<c-g>
+nnoremap <silent> <Esc><Esc> :nohlsearch<CR>
+nnoremap <C-g> 2<C-g>
 
-nnoremap <silent> <leader>m
-  \ :exec &mouse!="" ? "set mouse=" : "set mouse=a"<cr>
-  \:let &number = &mouse != ''<cr>
-  \:echo 'mouse:'.(&mouse!='' ? 'enabled' : 'disabled')<cr>
+nnoremap <silent> <Leader>m
+  \ :exec &mouse!="" ? "set mouse=" : "set mouse=a"<CR>
+  \:let &number = &mouse != ''<CR>
+  \:echo 'mouse:'.(&mouse!='' ? 'enabled' : 'disabled')<CR>
 
-" in the wildmenu, <cr> only accepts the selection and stays in the command line
-cnoremap <expr> <cr> wildmenumode() ? "\<c-y>" : "\<cr>"
+" in the wildmenu, <CR> only accepts the selection and stays in the command line
+cnoremap <expr> <CR> wildmenumode() ? "\<C-y>" : "\<CR>"
 
-" disabled: before 8.2.4551, mapping <esc> breaks keys sent as escape sequences, such as arrow keys
-" in the wildmenu, <esc> only cancels the selection and stays in the command line
-" <esc> sent from a mapping executes the command, so quit with <c-c>
-"cnoremap <expr> <esc> wildmenumode() ? "\<c-e>" : "\<c-c>"
+" disabled: before 8.2.4551, mapping <Esc> breaks keys sent as escape sequences, such as arrow keys
+" in the wildmenu, <Esc> only cancels the selection and stays in the command line
+" <Esc> sent from a mapping executes the command, so quit with <C-c>
+"cnoremap <expr> <Esc> wildmenumode() ? "\<C-e>" : "\<C-c>"
 
 " emacs-like cursor movement and deletion in the command line
-cnoremap <c-b> <left>
-cnoremap <c-f> <right>
-cnoremap <c-a> <home>
-cnoremap <c-d> <del>
-cnoremap <c-k> <c-\>estrpart(getcmdline(), 0, getcmdpos() - 1)<cr>
+cnoremap <C-b> <Left>
+cnoremap <C-f> <Right>
+cnoremap <C-a> <Home>
+cnoremap <C-d> <Del>
+cnoremap <C-k> <C-\>estrpart(getcmdline(), 0, getcmdpos() - 1)<CR>

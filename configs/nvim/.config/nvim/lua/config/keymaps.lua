@@ -3,12 +3,12 @@ vim.keymap.set({ "n", "x" }, "C", '"_C')
 vim.keymap.set({ "n", "x" }, "x", '"_x')
 vim.keymap.set({ "n", "x" }, "X", '"_X')
 vim.keymap.set("x", "p", "P")
-vim.keymap.set("n", "<c-z>", "u", { desc = "Undo" })
+vim.keymap.set("n", "<C-z>", "u", { desc = "Undo" })
 
-vim.keymap.set("n", "<leader>n", "<cmd>tabnext<cr>")
-vim.keymap.set("n", "<leader>p", "<cmd>tabprevious<cr>")
-vim.keymap.set("n", "<leader><leader>", "<cmd>buffers<cr>")
-vim.keymap.set("n", "<leader>c", "<cmd>set cursorcolumn!<cr>", { desc = "Toggle cursorcolumn" })
+vim.keymap.set("n", "<Leader>n", "<Cmd>tabnext<CR>")
+vim.keymap.set("n", "<Leader>p", "<Cmd>tabprevious<CR>")
+vim.keymap.set("n", "<Leader><Leader>", "<Cmd>buffers<CR>")
+vim.keymap.set("n", "<Leader>c", "<Cmd>set cursorcolumn!<CR>", { desc = "Toggle cursorcolumn" })
 -- 空のリストはウィンドウを開かずに通知。
 local function toggle_list_window(cmd_prefix, list_name, list)
   if list.winid ~= 0 then
@@ -19,17 +19,17 @@ local function toggle_list_window(cmd_prefix, list_name, list)
     vim.cmd(cmd_prefix .. "open")
   end
 end
-vim.keymap.set("n", "<leader>ll", function()
+vim.keymap.set("n", "<Leader>ll", function()
   toggle_list_window("l", "location list", vim.fn.getloclist(0, { winid = 0, size = 0 }))
 end, { desc = "Toggle the location list window" })
-vim.keymap.set("n", "<leader>lq", function()
+vim.keymap.set("n", "<Leader>lq", function()
   toggle_list_window("c", "quickfix list", vim.fn.getqflist({ winid = 0, size = 0 }))
 end, { desc = "Toggle the quickfix window" })
-vim.keymap.set("n", "<esc><esc>", "<cmd>nohlsearch<cr>")
-vim.keymap.set("n", "<c-g>", "2<c-g>", { desc = "Show file info with full path and buffer number" })
+vim.keymap.set("n", "<Esc><Esc>", "<Cmd>nohlsearch<CR>")
+vim.keymap.set("n", "<C-g>", "2<C-g>", { desc = "Show file info with full path and buffer number" })
 
-vim.keymap.set("x", "<c-c>", "y", { desc = "Copy" })
-vim.keymap.set("x", "<c-r>", "P", { desc = "Replace with the clipboard" })
+vim.keymap.set("x", "<C-c>", "y", { desc = "Copy" })
+vim.keymap.set("x", "<C-r>", "P", { desc = "Replace with the clipboard" })
 vim.keymap.set("n", "s", "<Nop>")
 vim.keymap.set({ "n", "x" }, "S", "<Nop>")
 local surround_pairs = { ["("] = ")", ["["] = "]", ["{"] = "}", ["<"] = ">" }
@@ -48,7 +48,7 @@ local function ask_surround_char(prompt)
   vim.api.nvim_echo({ { prompt, "Question" } }, false, {})
   local ok, char = pcall(vim.fn.getcharstr, -1, { cursor = "msg" })
   vim.api.nvim_echo({ { "" } }, false, {})
-  if not ok or char == vim.keycode("<esc>") then
+  if not ok or char == vim.keycode("<Esc>") then
     return nil
   end
   return char
@@ -86,7 +86,7 @@ local function find_surrounding(char)
   local view = vim.fn.winsaveview()
   vim.cmd.normal({ "v" .. text_object, bang = true })
   local selection_start, selection_end = vim.fn.getpos("v"), vim.fn.getpos(".")
-  vim.cmd.normal({ vim.keycode("<esc>"), bang = true })
+  vim.cmd.normal({ vim.keycode("<Esc>"), bang = true })
   vim.fn.winrestview(view)
   local open_pos = { selection_start[2] - 1, selection_start[3] - 1 }
   local close_pos = { selection_end[2] - 1, selection_end[3] - 1 }
@@ -115,13 +115,13 @@ end
 vim.keymap.set("x", "s", function()
   local mode = vim.fn.mode()
   local regions = vim.fn.getregionpos(vim.fn.getpos("v"), vim.fn.getpos("."), { type = mode })
-  vim.cmd.normal({ vim.keycode("<esc>"), bang = true })
+  vim.cmd.normal({ vim.keycode("<Esc>"), bang = true })
   local open_char = ask_surround_char("Which character to surround with? ")
   if not open_char then
     return
   end
   local close_char = surround_pairs[open_char] or open_char
-  if mode ~= vim.keycode("<c-v>") then
+  if mode ~= vim.keycode("<C-v>") then
     regions = { { regions[1][1], regions[#regions][2] } }
   end
   for _, region in ipairs(regions) do
@@ -161,14 +161,14 @@ vim.keymap.set("n", "sr", function()
   end
 end, { desc = "Replace the surrounding" })
 
-vim.keymap.set("n", "<leader>yp", function()
+vim.keymap.set("n", "<Leader>yp", function()
   vim.fn.setreg("+", vim.fn.expand("%:p"))
 end, { desc = "Copy the absolute path" })
 
-vim.keymap.set("n", "<c-h>", "<cmd>wincmd h<cr>")
-vim.keymap.set("n", "<c-j>", "<cmd>wincmd j<cr>")
-vim.keymap.set("n", "<c-k>", "<cmd>wincmd k<cr>")
-vim.keymap.set("n", "<c-l>", "<cmd>wincmd l<cr>")
+vim.keymap.set("n", "<C-h>", "<Cmd>wincmd h<CR>")
+vim.keymap.set("n", "<C-j>", "<Cmd>wincmd j<CR>")
+vim.keymap.set("n", "<C-k>", "<Cmd>wincmd k<CR>")
+vim.keymap.set("n", "<C-l>", "<Cmd>wincmd l<CR>")
 
 -- 右・下にウィンドウがない場合は増減の符号を反転(端のウィンドウは動く境界線が逆になるため)。
 local function resize_window_keys(direction)
@@ -176,27 +176,27 @@ local function resize_window_keys(direction)
   local step = (direction == "down" or direction == "right") and 2 or -2
   local has_next = vim.fn.winnr(vertical and "l" or "j") ~= vim.fn.winnr()
   return string.format(
-    "<cmd>%sresize %+d<cr>",
+    "<Cmd>%sresize %+d<CR>",
     vertical and "vertical " or "",
     has_next and step or -step
   )
 end
--- <c-w> のあと timeoutlen の間は <c-hjkl> でのリサイズを継続。
+-- <C-w> のあと timeoutlen の間は <C-hjkl> でのリサイズを継続。
 -- 最後に <Plug>(resize-window) を残して次のキーを待ち、来なければ <Nop> で終わる。
 vim.keymap.set("n", "<Plug>(resize-window)", "<Nop>")
-for direction, key in pairs({ left = "<c-h>", down = "<c-j>", up = "<c-k>", right = "<c-l>" }) do
-  for _, prefix in ipairs({ "<c-w>", "<Plug>(resize-window)" }) do
+for direction, key in pairs({ left = "<C-h>", down = "<C-j>", up = "<C-k>", right = "<C-l>" }) do
+  for _, prefix in ipairs({ "<C-w>", "<Plug>(resize-window)" }) do
     vim.keymap.set("n", prefix .. key, function()
       return resize_window_keys(direction) .. "<Plug>(resize-window)"
     end, { expr = true, remap = true })
   end
 end
 
-vim.keymap.set("i", "<esc>", function()
-  return vim.fn.complete_info({ "selected" }).selected ~= -1 and "<c-e>" or "<esc>"
+vim.keymap.set("i", "<Esc>", function()
+  return vim.fn.complete_info({ "selected" }).selected ~= -1 and "<C-e>" or "<Esc>"
 end, { expr = true, desc = "Cancel the selected completion" })
-vim.keymap.set("i", "<cr>", function()
-  return vim.fn.complete_info({ "selected" }).selected ~= -1 and "<c-y>" or "<cr>"
+vim.keymap.set("i", "<CR>", function()
+  return vim.fn.complete_info({ "selected" }).selected ~= -1 and "<C-y>" or "<CR>"
 end, { expr = true, desc = "Accept the selected completion without newline" })
 
 -- 候補が1つに絞れていれば確定する。
@@ -205,14 +205,14 @@ local function only_match_accept_keys(info, select_key)
   if #info.matches ~= 1 then
     return nil
   end
-  return info.selected == -1 and select_key .. "<c-y>" or "<c-y>"
+  return info.selected == -1 and select_key .. "<C-y>" or "<C-y>"
 end
 local function insert_only_match_accept_keys()
   return vim.fn.pumvisible() == 1
-    and only_match_accept_keys(vim.fn.complete_info({ "matches", "selected" }), "<c-n>")
+    and only_match_accept_keys(vim.fn.complete_info({ "matches", "selected" }), "<C-n>")
 end
 local function cmdline_only_match_accept_keys()
-  return vim.fn.wildmenumode() == 1 and only_match_accept_keys(vim.fn.cmdcomplete_info(), "<c-z>")
+  return vim.fn.wildmenumode() == 1 and only_match_accept_keys(vim.fn.cmdcomplete_info(), "<C-z>")
 end
 local function accept_only_match_later(get_keys)
   vim.schedule(function()
@@ -223,49 +223,49 @@ local function accept_only_match_later(get_keys)
   end)
 end
 
--- Neovim 既定の <tab> にあるスニペットジャンプは上書きで消えるため、同じ判定をここに入れる。
-vim.keymap.set("i", "<tab>", function()
+-- Neovim 既定の <Tab> にあるスニペットジャンプは上書きで消えるため、同じ判定をここに入れる。
+vim.keymap.set("i", "<Tab>", function()
   if vim.fn.pumvisible() == 1 then
-    return insert_only_match_accept_keys() or "<c-n>"
+    return insert_only_match_accept_keys() or "<C-n>"
   end
   if vim.snippet.active({ direction = 1 }) then
-    return "<cmd>lua vim.snippet.jump(1)<cr>"
+    return "<Cmd>lua vim.snippet.jump(1)<CR>"
   end
   accept_only_match_later(insert_only_match_accept_keys)
-  return "<c-n>"
+  return "<C-n>"
 end, { expr = true, desc = "Open, select or accept the only completion, or jump snippet" })
-vim.keymap.set("i", "<s-tab>", function()
+vim.keymap.set("i", "<S-Tab>", function()
   if vim.fn.pumvisible() == 0 and vim.snippet.active({ direction = -1 }) then
-    return "<cmd>lua vim.snippet.jump(-1)<cr>"
+    return "<Cmd>lua vim.snippet.jump(-1)<CR>"
   end
-  return "<c-p>"
+  return "<C-p>"
 end, { expr = true, desc = "Open or select previous completion, or jump snippet back" })
 
--- マッピングから送った <esc> はコマンドを実行してしまうため <c-c> で抜ける。
-vim.keymap.set("c", "<esc>", function()
-  return vim.fn.wildmenumode() == 1 and "<c-e>" or "<c-c>"
+-- マッピングから送った <Esc> はコマンドを実行してしまうため <C-c> で抜ける。
+vim.keymap.set("c", "<Esc>", function()
+  return vim.fn.wildmenumode() == 1 and "<C-e>" or "<C-c>"
 end, { expr = true, desc = "Close the completion" })
--- マッピングから送った <tab> は補完を始めないので 'wildcharm' の <c-z> を送る。
-vim.keymap.set("c", "<tab>", function()
+-- マッピングから送った <Tab> は補完を始めないので 'wildcharm' の <C-z> を送る。
+vim.keymap.set("c", "<Tab>", function()
   if vim.fn.wildmenumode() == 1 then
-    return cmdline_only_match_accept_keys() or "<c-z>"
+    return cmdline_only_match_accept_keys() or "<C-z>"
   end
   accept_only_match_later(cmdline_only_match_accept_keys)
-  return "<c-z>"
+  return "<C-z>"
 end, { expr = true, desc = "Open, select or accept the only completion" })
-vim.keymap.set("c", "<cr>", function()
-  return vim.fn.wildmenumode() == 1 and vim.fn.cmdcomplete_info().selected ~= -1 and "<c-y>"
-    or "<cr>"
+vim.keymap.set("c", "<CR>", function()
+  return vim.fn.wildmenumode() == 1 and vim.fn.cmdcomplete_info().selected ~= -1 and "<C-y>"
+    or "<CR>"
 end, { expr = true, desc = "Accept the selected completion without executing" })
 
-vim.keymap.set("c", "<c-w>", "<c-f>", { desc = "Open command line window" })
-vim.keymap.set("c", "<c-b>", "<left>", { desc = "Emacs like left" })
-vim.keymap.set("c", "<c-f>", "<right>", { desc = "Emacs like right" })
-vim.keymap.set("c", "<c-a>", "<home>", { desc = "Emacs like home" })
---vim.keymap.set('c', '<c-e>', '<end>', { desc = 'Emacs like end' })
---vim.keymap.set('c', '<c-h>', '<bs>', { desc = 'Emacs like bs' })
-vim.keymap.set("c", "<c-d>", "<del>", { desc = "Emacs like del" })
-vim.keymap.set("c", "<c-k>", function()
+vim.keymap.set("c", "<C-w>", "<C-f>", { desc = "Open command line window" })
+vim.keymap.set("c", "<C-b>", "<Left>", { desc = "Emacs like left" })
+vim.keymap.set("c", "<C-f>", "<Right>", { desc = "Emacs like right" })
+vim.keymap.set("c", "<C-a>", "<Home>", { desc = "Emacs like home" })
+--vim.keymap.set('c', '<C-e>', '<End>', { desc = 'Emacs like end' })
+--vim.keymap.set('c', '<C-h>', '<BS>', { desc = 'Emacs like bs' })
+vim.keymap.set("c", "<C-d>", "<Del>", { desc = "Emacs like del" })
+vim.keymap.set("c", "<C-k>", function()
   local cmd = vim.fn.getcmdline()
   local pos = vim.fn.getcmdpos()
   vim.fn.setcmdline(string.sub(cmd, 1, pos - 1))
