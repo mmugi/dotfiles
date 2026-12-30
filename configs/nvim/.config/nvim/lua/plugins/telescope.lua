@@ -163,16 +163,20 @@ return {
     require("telescope").setup(opts)
     pcall(require("telescope").load_extension, "fzf")
 
-    -- 絞り込みは generic_sorter に任せ、スコアを一定にして履歴の順に並べる
+    -- 絞り込みは generic_sorter に任せ、スコアを一定にして履歴の順に並べる。
+    -- quickfix の履歴は古い順に来るので、番号の大きいものほどスコアを小さくして新しい順にする。
     local builtin = require("telescope.builtin")
-    for _, name in ipairs({ "command_history", "search_history" }) do
+    for _, name in ipairs({ "command_history", "search_history", "quickfixhistory" }) do
       local picker = builtin[name]
       builtin[name] = function(picker_opts)
         picker_opts = picker_opts or {}
         local sorter = require("telescope.config").values.generic_sorter(picker_opts)
         local score = sorter.scoring_function
-        sorter.scoring_function = function(...)
-          return score(...) < 0 and -1 or 1
+        sorter.scoring_function = function(self, prompt, line, entry, ...)
+          if score(self, prompt, line, entry, ...) < 0 then
+            return -1
+          end
+          return name == "quickfixhistory" and 1 / entry.nr or 1
         end
         picker_opts.sorter = sorter
         picker(picker_opts)
