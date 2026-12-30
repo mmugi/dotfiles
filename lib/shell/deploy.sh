@@ -92,7 +92,7 @@ deploy_tilde() {
   esac
 }
 
-# ---- environment -----------------------------------------------------------
+# ---- setup -----------------------------------------------------------------
 
 deploy_init() {
   # usage: deploy_init
@@ -188,7 +188,7 @@ deploy_require_tmpfile() {
   fi
 }
 
-# ---- ignore ----------------------------------------------------------------
+# ---- manifest --------------------------------------------------------------
 
 deploy_is_junk() {
   # usage: deploy_is_junk <ファイル名>
@@ -239,8 +239,6 @@ deploy_is_ignored() {
 
   return 1
 }
-
-# ---- manifest --------------------------------------------------------------
 
 deploy_build_manifest() {
   # usage: deploy_build_manifest
@@ -299,9 +297,6 @@ deploy_build_manifest() {
   '
 }
 
-
-# ---- classification --------------------------------------------------------
-
 deploy_report_ignored() {
   # usage: deploy_report_ignored
   # .dotignore が何を除外しているかを報告する。
@@ -340,6 +335,8 @@ deploy_report_ignored() {
   deploy_progress "${ign_count} path(s) ignored by .dotignore"
   return 0
 }
+
+# ---- classification --------------------------------------------------------
 
 deploy_classify() {
   # usage: deploy_classify <type> <src> <dst>
