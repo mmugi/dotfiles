@@ -136,6 +136,7 @@ return {
   config = function(_, opts)
     local actions = require("telescope.actions")
     local send_to_qflist = actions.smart_send_to_qflist + actions.open_qflist
+    local toggle_and_move_down = actions.toggle_selection + actions.move_selection_worse
     opts.defaults.mappings = {
       n = {
         ["<esc>"] = require("telescope.actions").close,
@@ -150,6 +151,13 @@ return {
         ["<C-a>"] = { "<home>", type = "command" },
         ["<C-e>"] = { "<end>", type = "command" },
         ["<C-k>"] = { "<C-o>D", type = "command" },
+      },
+    }
+    -- 既定の <Tab> はステージの切り替えなので、他のピッカーとそろえる
+    opts.pickers.git_status = {
+      mappings = {
+        n = { ["<Tab>"] = toggle_and_move_down },
+        i = { ["<Tab>"] = toggle_and_move_down },
       },
     }
     require("telescope").setup(opts)
