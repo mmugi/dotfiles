@@ -135,10 +135,15 @@ return {
   },
   config = function(_, opts)
     local actions = require("telescope.actions")
+    local send_to_qflist = actions.smart_send_to_qflist + actions.open_qflist
     opts.defaults.mappings = {
-      n = { ["<esc>"] = require("telescope.actions").close },
+      n = {
+        ["<esc>"] = require("telescope.actions").close,
+        ["<M-q>"] = send_to_qflist,
+      },
       i = {
         ["<esc>"] = require("telescope.actions").close,
+        ["<M-q>"] = send_to_qflist,
         -- emacs like keymaps
         ["<C-f>"] = { "<right>", type = "command" },
         ["<C-b>"] = { "<left>", type = "command" },
