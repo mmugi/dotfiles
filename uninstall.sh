@@ -152,7 +152,8 @@ main() {
       -n | --dry-run) dry=1 ;;
       -v | --verbose) verbose=1 ;;
       -h | --help) usage; return 0 ;;
-      *) usage; return 1 ;;
+      -*) die "unknown option: $1 (see --help)" ;;
+      *) die "unexpected argument: $1 (see --help)" ;;
     esac
     shift
   done

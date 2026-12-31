@@ -465,6 +465,18 @@ run "$UNINSTALL" --help
 check 'uninstall --help は 0 で終わる' '0' "$RC"
 check_match 'uninstall --help は使い方を出す' 'usage: uninstall.sh' "$OUT"
 
+run "$UNINSTALL" --bogus
+check 'uninstall も知らないオプションは 1 で終わる' '1' "$RC"
+check_match 'uninstall も知らないオプションの名前を出す' 'unknown option: --bogus' "$OUT"
+
+# install と違ってパッケージ名は取らない。渡されても、全部消してしまわないこと。
+run "$INSTALL"
+run "$UNINSTALL" vim
+check 'uninstall にパッケージ名を渡すと 1 で終わる' '1' "$RC"
+check_match 'uninstall は余分な引数を報告する' 'unexpected argument: vim' "$OUT"
+check 'uninstall は余分な引数があれば何も消さない' '1' "$(links)"
+run "$UNINSTALL"
+
 OUT=$(HOME="$HOMEDIR" DOTFILES_PATH='' "$TEST_SH" "$INSTALL" 2>&1) && RC=0 || RC=$?
 check 'DOTFILES_PATH 未設定は 1 で終わる' '1' "$RC"
 check_match 'DOTFILES_PATH 未設定の理由が出る' 'DOTFILES_PATH is not set' "$OUT"
