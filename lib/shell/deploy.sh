@@ -70,9 +70,9 @@ deploy_error()    { printf '%s[x]%s %s\n' "$DEPLOY_C_ERR"  "$DEPLOY_C_RST" "$*" 
 deploy_detail()   { printf '    %s\n' "$*" >&2; }
 
 deploy_announce() {
-  # usage: deploy_announce <動作> <パッケージ>
-  # manifest は pkg 順に整列済みで同じパッケージのアナウンスは連続するため、直前に出して
-  # いた場合は出さない。
+  # usage: deploy_announce <action> <package>
+  # manifest は pkg 順に整列済みで同じパッケージのアナウンスは連続するため、直前
+  # に出していた場合は出さない。
   if [ "${DEPLOY_ANNOUNCED:-}" != "$2" ]; then
     deploy_progress "${1} ${2}..."
     DEPLOY_ANNOUNCED="$2"
@@ -161,7 +161,7 @@ deploy_cleanup() {
 }
 
 deploy_require_tmpfile() {
-  # usage: deploy_require_tmpfile <出力先>
+  # usage: deploy_require_tmpfile <path>
   #
   # 書き出し先が自分の一時ディレクトリの直下であることを確かめる。
   # 中身のあるファイルは受け付けない。これから埋める空の作業ファイルだけを通す。
@@ -191,7 +191,7 @@ deploy_require_tmpfile() {
 # ---- manifest --------------------------------------------------------------
 
 deploy_is_junk() {
-  # usage: deploy_is_junk <ファイル名>
+  # usage: deploy_is_junk <filename>
   # どの環境でも配置対象にしないもの。増やすときはこの case に足す。
 
   # パターンを変数にまとめて for で回す形は採らない。`for p in $VAR` はリストが
@@ -205,14 +205,14 @@ deploy_is_junk() {
 }
 
 deploy_is_dir() {
-  # usage: deploy_is_dir <パス>
+  # usage: deploy_is_dir <path>
   # 実体のディレクトリなら 0。ディレクトリへのシンボリックリンクは含めない。
   # d と数えると、中身の無いディレクトリが配置先に作られてしまう。
   [ -d "$1" ] && [ ! -L "$1" ]
 }
 
 deploy_is_ignored() {
-  # usage: deploy_is_ignored <HOMEからの相対パス>
+  # usage: deploy_is_ignored <relpath>
   #
   # .dotignore の各行をリテラルの前方一致パターンとして評価する。
   # 空行と # から始まる行は無視する。
@@ -221,19 +221,19 @@ deploy_is_ignored() {
   # 実測できる差にはならない。パターンを変数に持つと語分割とグロブの抑制が
   # 必要になり、そちらのほうが壊れやすい。
 
-  local ign_rel ign_pat
-  ign_rel="$1"
+  local rel pattern
+  rel="$1"
 
   if [ ! -s "$DEPLOY_IGNOREFILE" ]; then
     return 1
   fi
 
-  while IFS= read -r ign_pat || [ -n "$ign_pat" ]; do
-    case "$ign_pat" in
+  while IFS= read -r pattern || [ -n "$pattern" ]; do
+    case "$pattern" in
       '' | '#'*) continue ;;
     esac
-    case "$ign_rel" in
-      "$ign_pat"*) return 0 ;;
+    case "$rel" in
+      "$pattern"*) return 0 ;;
     esac
   done < "$DEPLOY_IGNOREFILE"
 
@@ -331,7 +331,7 @@ deploy_report_ignored() {
   # .dotignore が何を除外しているかを報告する。パッケージ名を指定した場合、その
   # パッケージのファイルのみを対象として報告する。
 
-  local ignored ign_count ign_dst src entry rel
+  local ignored count dst src entry rel
 
   ignored=$(
     find "$DEPLOY_CONFIG_DIR" -mindepth 2 | while IFS= read -r src; do
@@ -362,12 +362,12 @@ deploy_report_ignored() {
     return 0
   fi
 
-  ign_count=$(printf '%s\n' "$ignored" | wc -l | tr -d ' ')
+  count=$(printf '%s\n' "$ignored" | wc -l | tr -d ' ')
 
-  printf '%s\n' "$ignored" | while IFS= read -r ign_dst; do
-    deploy_skipped "ignored: $(deploy_tilde "$ign_dst")"
+  printf '%s\n' "$ignored" | while IFS= read -r dst; do
+    deploy_skipped "ignored: $(deploy_tilde "$dst")"
   done
-  deploy_progress "${ign_count} path(s) ignored by .dotignore"
+  deploy_progress "${count} path(s) ignored by .dotignore"
   return 0
 }
 
@@ -392,27 +392,27 @@ deploy_classify() {
   # 変わっていて 4 (別の場所を指すリンク) と判断され、消されずに警告が出る。
   # 配置したときと同じ DOTFILES_PATH で削除すること。
 
-  local cls_type cls_src cls_dst
-  cls_type="$1"
-  cls_src="$2"
-  cls_dst="$3"
+  local type src dst
+  type="$1"
+  src="$2"
+  dst="$3"
 
-  if [ ! -e "$cls_dst" ] && [ ! -L "$cls_dst" ]; then
+  if [ ! -e "$dst" ] && [ ! -L "$dst" ]; then
     return 0
   fi
 
-  if [ -L "$cls_dst" ]; then
-    [ "$(readlink "$cls_dst")" = "$cls_src" ] && return 1
-    [ ! -e "$cls_dst" ] && return 3
+  if [ -L "$dst" ]; then
+    [ "$(readlink "$dst")" = "$src" ] && return 1
+    [ ! -e "$dst" ] && return 3
     return 4
   fi
 
-  if [ -d "$cls_dst" ]; then
-    [ "$cls_type" = d ] && return 2
+  if [ -d "$dst" ]; then
+    [ "$type" = d ] && return 2
     return 5
   fi
 
-  if [ "$cls_type" = d ]; then
+  if [ "$type" = d ]; then
     return 5
   fi
 
@@ -420,7 +420,7 @@ deploy_classify() {
 }
 
 deploy_describe_state() {
-  # usage: deploy_describe_state <分類> <dst>
+  # usage: deploy_describe_state <state> <dst>
 
   local state_shown
   state_shown=$(deploy_tilde "$2")
