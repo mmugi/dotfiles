@@ -1,4 +1,4 @@
-# shellcheck shell=dash
+# shellcheck shell=sh disable=SC3043
 
 # Dotfiles Deployment Library <deploy.sh>
 #
