@@ -4,10 +4,15 @@ Personal dotfiles, the scripts that organize and deploy them, and assorted helpe
 
 ## Installation
 
-Set `DOTFILES_PATH` to where the dotfiles should live, then install them:
+Set `DOTFILES_PATH` to where the dotfiles should live:
 
 ```shell
 export DOTFILES_PATH="${HOME}/.dotfiles"
+```
+
+Then install them:
+
+```shell
 curl https://raw.githubusercontent.com/mmugi/dotfiles/HEAD/install.sh | sh
 ```
 
@@ -45,8 +50,11 @@ By default, `install.sh` installs the configuration files of every package. To i
 
 ```shell
 "${DOTFILES_PATH}/install.sh" nvim tmux
+```
 
-# when piping the script
+When piping the script, put the names after `sh -s --`:
+
+```shell
 curl https://raw.githubusercontent.com/mmugi/dotfiles/HEAD/install.sh | sh -s -- nvim tmux
 ```
 
