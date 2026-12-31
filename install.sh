@@ -2,8 +2,7 @@
 
 set -u
 
-DOTFILES_URL='git@github.com:mmugi/dotfiles.git'
-DOTFILES_REPO_HTTPS='https://github.com/mmugi/dotfiles'
+DOTFILES_URL='https://github.com/mmugi/dotfiles'
 
 C_WARN=''
 C_ERR=''
@@ -103,7 +102,7 @@ ensure_repo() {
   fi
 
   branch="${DOTFILES_BRANCH:-HEAD}"
-  tarball="${DOTFILES_REPO_HTTPS}/archive/${branch}.tar.gz"
+  tarball="${DOTFILES_URL}/archive/${branch}.tar.gz"
 
   downloader=$(pick_downloader) || die 'cannot download the repository'
 
