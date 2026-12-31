@@ -258,6 +258,47 @@ run "$INSTALL"
 check '共有ディレクトリは重複扱いしない' '0' "$RC"
 check_match '共有ディレクトリは1回だけ作る' '2 linked, 3 created' "$OUT"
 
+# ---- install: パッケージの指定 ---------------------------------------------
+
+new_case packages
+add_file alpha .config/alpha/conf
+add_file beta .config/beta/conf
+add_file gamma .gamma
+add_file gamma .gamma-secret
+printf '.gamma-secret\n' > "${REPO}/.dotignore"
+
+run "$INSTALL" nosuch beta
+check '無いパッケージがあれば 1 で終わる' '1' "$RC"
+check '無いパッケージがあれば何も配置しない' '0' "$(entries)"
+check_match '無いパッケージの名前が出る' 'unknown package: nosuch' "$OUT"
+run "$INSTALL" ../configs/beta
+check 'パスはパッケージ名として受け付けない' '1' "$RC"
+run "$INSTALL" ''
+check '空文字列を全パッケージとして扱わない' '1' "$RC"
+check '空文字列では何も配置しない' '0' "$(entries)"
+
+run "$INSTALL" beta --dry-run
+check 'パッケージ名の後ろにオプションを書ける' '0' "$RC"
+check 'パッケージ名の後ろのオプションも効く' '0' "$(entries)"
+
+# ~/.config の行は alpha と重複する。beta だけでも親が作られることを確かめる。
+run "$INSTALL" --verbose beta
+check '1つだけ指定して成功する' '0' "$RC"
+check '指定したものだけ配置される' '1' "$(links)"
+check '共有の親ディレクトリも作られる' 'symlink' \
+  "$([ -L "${HOMEDIR}/.config/beta/conf" ] && echo symlink)"
+check_nomatch '指定していないパッケージの除外は報告しない' 'ignored:' "$OUT"
+
+run "$INSTALL" beta gamma
+check '複数指定で追加できる' '0' "$RC"
+check '追加した分だけ増える' '2' "$(links)"
+check '指定しても .dotignore は効く' '' \
+  "$([ -L "${HOMEDIR}/.gamma-secret" ] && echo symlink)"
+
+run "$UNINSTALL"
+check '一部だけの配置でも uninstall が成功する' '0' "$RC"
+check '一部だけの配置でも uninstall で元に戻る' '0' "$(entries)"
+
 # ---- 除外 ------------------------------------------------------------------
 
 new_case ignore
@@ -417,8 +458,8 @@ check '--help は 0 で終わる' '0' "$RC"
 check_match '--help は使い方を出す' 'usage: install.sh' "$OUT"
 
 run "$INSTALL" --bogus
-check '知らない引数は 1 で終わる' '1' "$RC"
-check_match '知らない引数では使い方を出す' 'usage: install.sh' "$OUT"
+check '知らないオプションは 1 で終わる' '1' "$RC"
+check_match '知らないオプションの名前を出す' 'unknown option: --bogus' "$OUT"
 
 run "$UNINSTALL" --help
 check 'uninstall --help は 0 で終わる' '0' "$RC"

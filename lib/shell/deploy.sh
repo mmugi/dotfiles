@@ -240,9 +240,31 @@ deploy_is_ignored() {
   return 1
 }
 
+deploy_is_target() {
+  # usage: deploy_is_target <package> [target...]
+  # package が target のいずれかに該当する、もしくは target の指定が無ければ
+  # 0 を返す。含まれない場合は 1 を返す。
+
+  local pkg target
+  pkg="$1"
+  shift
+
+  if [ $# -eq 0 ]; then
+    return 0
+  fi
+
+  for target in "$@"; do
+    if [ "$target" = "$pkg" ]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 deploy_build_manifest() {
-  # usage: deploy_build_manifest
-  # manifest を標準出力へ書き出す。.dotignore の除外の報告は標準エラーに出力。
+  # usage: deploy_build_manifest [package...]
+  # manifest を標準出力へ書き出す。パッケージ名を指定した場合、そのパッケージの
+  # ディレクトリとファイルのみを対象にした manifest を出力する。
 
   local src entry pkg rel type
 
@@ -255,6 +277,13 @@ deploy_build_manifest() {
     entry="${src#"${DEPLOY_CONFIG_DIR}"/}"
     pkg="${entry%%/*}"
     rel="${entry#*/}"
+
+    # 配置先が重複するディレクトリの行は awk で落とすので、特定パッケージの
+    # エントリーとしてしか残らない。そのため、manifest 完成後に pkg を絞ると、
+    # 親ディレクトリの行が含まれなくなってしまう可能性がある。
+    if ! deploy_is_target "$pkg" "$@"; then
+      continue
+    fi
 
     if deploy_is_dir "$src"; then
       type=d
@@ -298,8 +327,9 @@ deploy_build_manifest() {
 }
 
 deploy_report_ignored() {
-  # usage: deploy_report_ignored
-  # .dotignore が何を除外しているかを報告する。
+  # usage: deploy_report_ignored [package...]
+  # .dotignore が何を除外しているかを報告する。パッケージ名を指定した場合、その
+  # パッケージのファイルのみを対象として報告する。
 
   local ignored ign_count ign_dst src entry rel
 
@@ -317,6 +347,11 @@ deploy_report_ignored() {
 
       entry="${src#"${DEPLOY_CONFIG_DIR}"/}"
       rel="${entry#*/}"
+
+      if ! deploy_is_target "${entry%%/*}" "$@"; then
+        continue
+      fi
+
       if deploy_is_ignored "$rel"; then
         printf '%s\n' "${HOME}/${rel}"
       fi

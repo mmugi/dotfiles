@@ -39,6 +39,21 @@ By default only the paths that actually changed are reported. `--verbose` adds t
 | `DOTFILES_BRANCH` | Which branch to download (e.g. `dev`). Defaults to the repository's default branch. Only used when the repository is not there yet. |
 | `DOTFILES_IGNOREFILE` | Where the ignore list lives. Defaults to `${DOTFILES_PATH}/.dotignore`. |
 
+#### Installing Configuration Files by Package
+
+By default, `install.sh` installs the configuration files of every package. To install only those of specific packages, pass the package names, which are the directory names under `configs/`:
+
+```shell
+"${DOTFILES_PATH}/install.sh" nvim tmux
+
+# when piping the script
+curl https://raw.githubusercontent.com/mmugi/dotfiles/HEAD/install.sh | sh -s -- nvim tmux
+```
+
+The names are not remembered, so running it again without them installs everything. `.dotignore` still applies.
+
+`uninstall.sh` takes no names and removes whatever is installed.
+
 #### Ignoring Configuration Files
 
 List the paths to skip in `.dotignore` in your dotfiles directory:

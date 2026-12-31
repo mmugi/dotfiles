@@ -26,11 +26,14 @@ fi
 
 usage() {
   cat >&2 <<'USAGE'
-usage: install.sh [-n|--dry-run] [-v|--verbose] [-h|--help]
+usage: install.sh [-n|--dry-run] [-v|--verbose] [-h|--help] [package...]
 
   -n, --dry-run   配置せず、何が起きるかだけを表示する
   -v, --verbose   触らなかったものも表示する
   -h, --help      この使い方を表示する
+
+  既定ではすべてのパッケージのコンフィグを配置する。
+  パッケージ名を指定した場合、配下のコンフィグのみ配置する。
 
 environment:
 
@@ -130,6 +133,32 @@ ensure_repo() {
   if [ ! -d "${DOTFILES_PATH}/configs" ]; then
     die "failed to download the repository from ${tarball}"
   fi
+}
+
+verify_packages() {
+  # usage: verify_packages [package...]
+  # 指定されたパッケージディレクトリがあることを確かめる。無ければ報告し、1 を返す。
+
+  local pkg count
+  count=0
+
+  for pkg in "$@"; do
+    # / や .. を含む値は、ディレクトリとしては存在してもパッケージ名ではない。
+    case "$pkg" in
+      '' | . | .. | */*) ;;
+      *) deploy_is_dir "${DEPLOY_CONFIG_DIR}/${pkg}" && continue ;;
+    esac
+    deploy_warn "unknown package: ${pkg}"
+    count=$(( count + 1 ))
+  done
+
+  if [ "$count" -eq 0 ]; then
+    return 0
+  fi
+
+  deploy_error "${count} unknown package(s); nothing was installed"
+  deploy_detail "see $(deploy_tilde "$DEPLOY_CONFIG_DIR") for available packages"
+  return 1
 }
 
 verify_no_duplicates() {
@@ -278,18 +307,20 @@ apply_manifest() {
 }
 
 main() {
-  local dry verbose lib manifest
+  local dry verbose lib manifest arg
   dry=0
   verbose=0
 
-  while [ $# -gt 0 ]; do
-    case "$1" in
+  # オプションを取り除き、パッケージ名だけを "$@" に残す。
+  for arg in "$@"; do
+    shift
+    case "$arg" in
       -n | --dry-run) dry=1 ;;
       -v | --verbose) verbose=1 ;;
       -h | --help) usage; return 0 ;;
-      *) usage; return 1 ;;
+      -*) die "unknown option: ${arg} (see --help)" ;;
+      *) set -- "$@" "$arg" ;;
     esac
-    shift
   done
 
   if [ -z "${DOTFILES_PATH:-}" ]; then
@@ -311,16 +342,18 @@ main() {
 
   deploy_init
 
+  verify_packages "$@" || return 1
+
   manifest="${DEPLOY_TMPDIR}/manifest"
 
   # 書き出す前に、一時ディレクトリが用意できていることを確かめる。set -u が無い
   # 環境で source された場合、未設定の DEPLOY_TMPDIR は空に展開され、書き出し先が
   # /manifest になる。
   deploy_require_tmpfile "$manifest"
-  deploy_build_manifest > "$manifest"
+  deploy_build_manifest "$@" > "$manifest"
 
   if [ "$verbose" -eq 1 ]; then
-    deploy_report_ignored
+    deploy_report_ignored "$@"
   fi
 
   if [ ! -s "$manifest" ]; then

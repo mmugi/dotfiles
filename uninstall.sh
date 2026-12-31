@@ -140,6 +140,8 @@ remove_paths() {
   return 1
 }
 
+# パッケージを指定せず、常にすべてを対象にする。
+# shellcheck disable=SC2119
 main() {
   local dry verbose lib manifest
   dry=0
