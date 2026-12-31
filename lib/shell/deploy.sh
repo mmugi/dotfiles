@@ -214,7 +214,7 @@ deploy_is_dir() {
 deploy_is_ignored() {
   # usage: deploy_is_ignored <relpath>
   #
-  # .dotignore の各行をリテラルの前方一致パターンとして評価する。
+  # 除外リストの各行をリテラルの前方一致パターンとして評価する。
   # 空行と # から始まる行は無視する。
   #
   # エントリごとにファイルを読み直しているが、対象は数十件で中身も数行なので
@@ -328,7 +328,7 @@ deploy_build_manifest() {
 
 deploy_report_ignored() {
   # usage: deploy_report_ignored [package...]
-  # .dotignore が何を除外しているかを報告する。パッケージ名を指定した場合、その
+  # 除外リストが何を除外しているかを報告する。パッケージ名を指定した場合、その
   # パッケージのファイルのみを対象として報告する。
 
   local ignored count dst src entry rel
@@ -367,7 +367,7 @@ deploy_report_ignored() {
   printf '%s\n' "$ignored" | while IFS= read -r dst; do
     deploy_skipped "ignored: $(deploy_tilde "$dst")"
   done
-  deploy_progress "${count} path(s) ignored by .dotignore"
+  deploy_progress "${count} path(s) ignored by $(deploy_tilde "$DEPLOY_IGNOREFILE")"
   return 0
 }
 

@@ -215,7 +215,7 @@ verify_no_conflicts() {
   fi
 
   deploy_error "${count} conflict(s) found; nothing was installed"
-  deploy_detail 'move the existing files aside, or list them in .dotignore'
+  deploy_detail "move the existing files aside, or list them in $(deploy_tilde "$DEPLOY_IGNOREFILE")"
   return 1
 }
 

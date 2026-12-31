@@ -29,7 +29,7 @@ Both `install.sh` and `uninstall.sh` take the same options:
 | `-v`, `--verbose` | Also report the paths that were left untouched, and why. |
 | `-h`, `--help` | Show the usage. |
 
-By default only the paths that actually changed are reported. `--verbose` adds the ones that were skipped, such as a directory that already exists or a file excluded by `.dotignore`.
+By default only the paths that actually changed are reported. `--verbose` adds the ones that were skipped, such as a directory that already exists or a file excluded by the ignore list.
 
 #### Environment Variables
 
@@ -50,7 +50,7 @@ By default, `install.sh` installs the configuration files of every package. To i
 curl https://raw.githubusercontent.com/mmugi/dotfiles/HEAD/install.sh | sh -s -- nvim tmux
 ```
 
-The names are not remembered, so running it again without them installs everything. `.dotignore` still applies.
+The names are not remembered, so running it again without them installs everything. The ignore list still applies.
 
 `uninstall.sh` takes no names and removes whatever is installed.
 

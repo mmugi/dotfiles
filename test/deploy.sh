@@ -292,7 +292,7 @@ check_nomatch '指定していないパッケージの除外は報告しない' 
 run "$INSTALL" beta gamma
 check '複数指定で追加できる' '0' "$RC"
 check '追加した分だけ増える' '2' "$(links)"
-check '指定しても .dotignore は効く' '' \
+check '指定しても除外リストは効く' '' \
   "$([ -L "${HOMEDIR}/.gamma-secret" ] && echo symlink)"
 
 run "$UNINSTALL"
@@ -309,11 +309,26 @@ printf '# コメント\n\n.vim/secret\n' > "${REPO}/.dotignore"
 run "$INSTALL" --verbose
 check '除外があっても成功する' '0' "$RC"
 check_match '除外が報告される' 'ignored: ~/.vim/secret' "$OUT"
-check_match '除外の件数が出る' '1 path(s) ignored by .dotignore' "$OUT"
+check_match '除外の件数が出る' "1 path(s) ignored by ${REPO}/.dotignore" "$OUT"
 check '除外されたものは配置されない' '' \
   "$([ -e "${HOMEDIR}/.vim/secret" ] && echo exists)"
 check '除外されていないものは配置される' 'symlink' \
   "$([ -L "${HOMEDIR}/.vim/keep" ] && echo symlink)"
+
+# 除外リストの場所を変えたら、案内にもその場所を出す。既定の .dotignore を案内すると、
+# そこへ書いても効かない。
+new_case ignorefile
+add_file vim .vimrc
+add_file vim .vim/secret
+printf '.vim/secret\n' > "${HOMEDIR}/ignorelist"
+printf 'mine\n' > "${HOMEDIR}/.vimrc"
+DOTFILES_IGNOREFILE="${HOMEDIR}/ignorelist"
+export DOTFILES_IGNOREFILE
+run "$INSTALL" --verbose
+unset DOTFILES_IGNOREFILE
+check_match '指定した除外リストが効く' 'ignored: ~/.vim/secret' "$OUT"
+check_match '除外の件数に指定した場所が出る' '1 path(s) ignored by ~/ignorelist' "$OUT"
+check_match '衝突の案内に指定した場所が出る' 'or list them in ~/ignorelist' "$OUT"
 
 # 前方一致。正規表現ではないので . はメタ文字にならない。
 # ディレクトリ配下だけを外したいときは末尾に / を付ける。
@@ -333,7 +348,7 @@ check '末尾 / なら同じ名前で始まる別のパスを巻き込まない'
 check_match '除外されたファイルが報告される' 'ignored: ~/.vim/colors/x' "$OUT"
 check '除外の報告にディレクトリを混ぜない' '1' \
   "$(printf '%s\n' "$OUT" | grep -c 'ignored: ~')"
-check_match '件数はファイルの数' '1 path(s) ignored by .dotignore' "$OUT"
+check_match '件数はファイルの数' "1 path(s) ignored by ${REPO}/.dotignore" "$OUT"
 
 # 末尾に / を付けないと、名前がその文字列で始まるものは何でも当たる。
 # 前方一致である以上こうなるので、仕様として固定しておく。
