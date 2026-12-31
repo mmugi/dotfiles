@@ -53,5 +53,5 @@ lint: ## Run shellcheck over the shell scripts and stylua over the Neovim config
 		$(CONFIG_DIR)/claude/.claude/*.sh \
 		$(CONFIG_DIR)/claude/.claude/hooks/*.sh
 	@shellcheck -s sh $(DOTFILES_ROOT)/install.sh $(DOTFILES_ROOT)/uninstall.sh \
-		$(LIB_DIR)/shell/*.sh $(TEST_DIR)/deploy.sh
+		$(LIB_DIR)/sh/*.sh $(TEST_DIR)/deploy.sh
 	@stylua --check $(CONFIG_DIR)/nvim/.config/nvim

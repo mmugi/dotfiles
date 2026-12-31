@@ -18,7 +18,7 @@ set -u
 DOTFILES_ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
 INSTALL="${DOTFILES_ROOT}/install.sh"
 UNINSTALL="${DOTFILES_ROOT}/uninstall.sh"
-LIB="${DOTFILES_ROOT}/lib/shell/deploy.sh"
+LIB="${DOTFILES_ROOT}/lib/sh/deploy.sh"
 TEST_SH="${TEST_SH:-/bin/sh}"
 
 # 出力を安定させる。色は [ -t 2 ] でも落ちるが、環境の値を持ち込まない。
@@ -72,8 +72,8 @@ new_case() {
   HOMEDIR="${CASE}/home"
   REPO="${CASE}/repo"
   rm -rf "$CASE"
-  mkdir -p "$HOMEDIR" "${REPO}/configs" "${REPO}/lib/shell"
-  cp "$LIB" "${REPO}/lib/shell/deploy.sh"
+  mkdir -p "$HOMEDIR" "${REPO}/configs" "${REPO}/lib/sh"
+  cp "$LIB" "${REPO}/lib/sh/deploy.sh"
 }
 
 add_file() {
@@ -499,7 +499,7 @@ check_match 'DOTFILES_PATH 未設定の理由が出る' 'DOTFILES_PATH is not se
 
 new_case nolib
 add_file vim .vimrc
-rm "${REPO}/lib/shell/deploy.sh"
+rm "${REPO}/lib/sh/deploy.sh"
 run "$INSTALL"
 check 'ライブラリが無ければ 1 で終わる' '1' "$RC"
 check_match 'ライブラリの場所が出る' 'library not found:' "$OUT"

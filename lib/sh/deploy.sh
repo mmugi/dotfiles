@@ -9,7 +9,7 @@
 #
 #   DOTFILES_PATH を設定したうえで source する。
 #
-#     . "${DOTFILES_PATH}/lib/shell/deploy.sh"
+#     . "${DOTFILES_PATH}/lib/sh/deploy.sh"
 #
 # * Input *
 #

@@ -331,13 +331,13 @@ main() {
 
   # 非対話シェルでの . は失敗した時点でシェルごと終了する。
   # そのため . "$lib" || die ができないため、読めるかどうかを先に確かめる。
-  lib="${DOTFILES_PATH}/lib/shell/deploy.sh"
+  lib="${DOTFILES_PATH}/lib/sh/deploy.sh"
   if [ ! -r "$lib" ]; then
     die "library not found: ${lib}"
   fi
 
   # source は使えない (dash に無い)。
-  # shellcheck source=lib/shell/deploy.sh
+  # shellcheck source=lib/sh/deploy.sh
   . "$lib"
 
   deploy_init
