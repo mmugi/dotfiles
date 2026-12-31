@@ -30,7 +30,7 @@ vim.api.nvim_create_autocmd("BufEnter", {
 --       が含まれるかチェックする。
 --   - 数字だけの単語
 local non_ascii = "[^\1-\127]"
-vim.api.nvim_create_autocmd("InsertCharPre", {
+vim.api.nvim_create_autocmd({ "InsertEnter", "InsertCharPre" }, {
   group = autocomplete_off_group,
   callback = function()
     if vim.bo.buftype ~= "" then
