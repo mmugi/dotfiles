@@ -190,7 +190,8 @@ check_match '壊れたリンクとして報告される' 'broken symbolic link: 
 
 new_case conflict_foreign
 add_file vim .vimrc
-ln -s /etc/hosts "${HOMEDIR}/.vimrc"
+: > "${CASE}/foreign-file"
+ln -s "${CASE}/foreign-file" "${HOMEDIR}/.vimrc"
 run "$INSTALL"
 check '他所を指すリンクは衝突' '1' "$RC"
 check_match '所有者が違うと報告される' 'symbolic link not owned by dotfiles: ~/.vimrc' "$OUT"
@@ -211,6 +212,22 @@ run "$INSTALL"
 check 'ディレクトリの位置にファイルがあれば衝突' '1' "$RC"
 check_match '逆向きの食い違いも報告される' \
   'expected a directory but found a file: ~/.config' "$OUT"
+
+# ---- install: 配置の失敗 ---------------------------------------------------
+
+# 事前の検査では見つからない失敗。書き込めないディレクトリで起こす。
+new_case install_failure
+add_file git .config/git/config
+add_file vim .vimrc
+mkdir -m 500 "${HOMEDIR}/.config"
+run "$INSTALL"
+chmod 700 "${HOMEDIR}/.config"
+check '配置に失敗したものがあれば 2 で終わる' '2' "$RC"
+check_match '作れなかったディレクトリが出る' 'failed to mkdir ~/.config/git' "$OUT"
+check_match '張れなかったリンクが出る' 'failed to link ~/.config/git/config' "$OUT"
+check_match '配置できなかった件数が出る' '2 path(s) could not be placed' "$OUT"
+check '失敗しても残りは配置する' 'symlink' \
+  "$([ -L "${HOMEDIR}/.vimrc" ] && echo symlink)"
 
 # ---- install: 重複 ---------------------------------------------------------
 
@@ -415,6 +432,30 @@ check '管理外のファイルは消さない' '2' "$RC"
 check_match '理由が出る' 'file not owned by dotfiles: ~/.vimrc' "$OUT"
 check_match 'やり残しが報告される' '1 path(s) left in place' "$OUT"
 check '中身が保たれる' 'mine' "$(cat "${HOMEDIR}/.vimrc")"
+
+new_case keep_foreign_link
+add_file vim .vimrc
+: > "${CASE}/foreign-file"
+ln -s "${CASE}/foreign-file" "${HOMEDIR}/.vimrc"
+run "$UNINSTALL"
+check '他所を指すリンクがあれば 2 で終わる' '2' "$RC"
+check '他所を指すリンクは消さない' "${CASE}/foreign-file" \
+  "$(readlink "${HOMEDIR}/.vimrc")"
+check_match '他所を指すリンクだと報告される' \
+  'symbolic link not owned by dotfiles: ~/.vimrc' "$OUT"
+
+new_case uninstall_failure
+add_file vim .vim/conf
+add_file vim .vimrc
+run "$INSTALL"
+chmod 500 "${HOMEDIR}/.vim"
+run "$UNINSTALL"
+chmod 700 "${HOMEDIR}/.vim"
+check '削除に失敗したものがあれば 2 で終わる' '2' "$RC"
+check_match '外せなかったリンクが出る' 'failed to unlink ~/.vim/conf' "$OUT"
+check_match '外せなかった件数が出る' '1 path(s) left in place' "$OUT"
+check '失敗しても残りは外す' '' \
+  "$([ -L "${HOMEDIR}/.vimrc" ] && echo symlink)"
 
 # 回帰: 除外したものが uninstall の空ディレクトリ削除で巻き込まれていた。
 new_case uninstall_ignore
