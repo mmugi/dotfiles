@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 #
 # Tests for lib/bash/log.sh.
-#
-#   bash test/lib/bash/log.sh
 
 set -ueo pipefail
 
@@ -187,14 +185,13 @@ check 'チャンネルだけでも区切りは出る' '[  INFO] [ch1]: hello' \
 check 'メタが無ければ区切りも出ない' '[  INFO] hello' \
   "$(LOG_SHOW_FUNC=0 logger --info 'hello' 2>&1)"
 
-# 回帰: log は theme に依存しない。core.sh を消して escseq/theme も logger を
-#   使うようにしたため、theme::load 前に logger が落ちると全体が読み込めなくなる。
+# 回帰: log は theme に依存しない。escseq と theme も logger を使うため、
+#   theme::load 前に logger が落ちると全体が読み込めなくなる。
 check 'theme::load 前でも logger が動く' '1' \
   "$(bash -c "source '${DOTFILES_PATH}/lib/bash/import.sh'
               import log
               logger --info 'nostyle'" 2>&1 | grep -c 'nostyle')"
 
-# 下層ライブラリのエラーも logger の書式で出る。
 check 'escseq のエラーが logger 経由で出る' '1' \
   "$(escseq::sgr --nosuchoption 2>&1 | grep -c 'ERROR.*illegal option')"
 

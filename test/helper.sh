@@ -2,8 +2,6 @@
 #
 # Shared helpers for the test scripts. Not a test itself: each test sources
 # this file, calls the check functions, and ends with finish.
-#
-# Written in POSIX sh because test/deploy.sh also runs under dash.
 
 # テスト対象が読む環境変数を消し、実行環境の値で結果が変わらないようにする。
 # テストで使う値は、このファイルを読み込んだあとに設定すること。

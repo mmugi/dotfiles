@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 #
 # Tests for lib/bash/import.sh.
-#
-#   bash test/lib/bash/import.sh
 
 set -ueo pipefail
 
@@ -12,7 +10,7 @@ export DOTFILES_PATH
 # shellcheck source=/dev/null
 source "${DOTFILES_PATH}/test/helper.sh"
 
-# 出力を安定させる。色の有無はテスト内で TERMCAP_COLOR_MODE で切り替える。
+# 出力を安定させる。
 export TERMCAP_COLOR_MODE=never
 
 # shellcheck source=/dev/null
@@ -79,14 +77,13 @@ check '要求bashを満たさないライブラリは本体をparseしない' '1
       | grep -c 'bash 9.0 is required')"
 
 # メタ情報の走査は最初のコメント以外の行で終わる。走査範囲がファイル全体に広がると、
-# 関数本体のコメント (msg.sh の <@indent> など) をディレクティブと誤認しうる。
+# 関数本体のコメントをディレクティブと誤認しうる。
 printf '%s\n' '# @deps termcap' '' 'echo body' '# @deps nonexistent_lib' \
   > "${_metadir}/latedirective.sh"
 
 check 'コード行より後のディレクティブは読まない' 'body' \
   "$(_import_in_child latedirective)"
 
-# 依存は再帰的に解決し、依存元より先に読み込む。
 printf '%s\n' '# @deps chain_mid' '' 'echo top' > "${_metadir}/chain_top.sh"
 printf '%s\n' '# @deps chain_leaf' '' 'echo mid' > "${_metadir}/chain_mid.sh"
 printf '%s\n' 'echo leaf' > "${_metadir}/chain_leaf.sh"

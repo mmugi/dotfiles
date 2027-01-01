@@ -2,8 +2,6 @@
 #
 # configs/claude/.claude/statusline.sh のテスト
 #
-#   bash test/configs/claude/statusline.sh
-#
 # このスクリプトが壊れるのは、ほぼ欠損フィールドの扱い。rate_limits はサブスクの
 # ウィンドウがある間しか現れず、context_window.used_percentage は初回の API
 # 応答まで null になる。その状態を実機で再現するのは待つしかないため、固定の JSON を

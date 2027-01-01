@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 #
 # Tests for lib/bash/cmd.sh.
-#
-#   bash test/lib/bash/cmd.sh
 
 set -ueo pipefail
 
@@ -12,7 +10,7 @@ export DOTFILES_PATH
 # shellcheck source=/dev/null
 source "${DOTFILES_PATH}/test/helper.sh"
 
-# 出力を安定させる。色の有無はテスト内で TERMCAP_COLOR_MODE で切り替える。
+# 出力を安定させる。
 export TERMCAP_COLOR_MODE=never
 
 # shellcheck source=/dev/null
@@ -25,7 +23,6 @@ check_rc 'cmd::check 存在しないコマンド' 1 cmd::check __no_such_command
 check_rc 'cmd::check 引数なしは失敗する' 1 cmd::check
 check_rc 'cmd::check 引数が多いと失敗する' 1 cmd::check bash sh
 
-# 見つからないことは戻り値だけでなく表示でも知らせる。
 check 'cmd::check は not found を知らせる' '1' \
   "$(cmd::check __no_such_command__ 2>&1 | grep -c 'command not found')"
 

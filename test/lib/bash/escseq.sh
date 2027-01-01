@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 #
 # Tests for lib/bash/escseq.sh.
-#
-#   bash test/lib/bash/escseq.sh
 
 set -ueo pipefail
 
@@ -12,7 +10,7 @@ export DOTFILES_PATH
 # shellcheck source=/dev/null
 source "${DOTFILES_PATH}/test/helper.sh"
 
-# 出力を安定させる。色の有無はテスト内で TERMCAP_COLOR_MODE で切り替える。
+# 出力を安定させる。
 export TERMCAP_COLOR_MODE=never
 
 # shellcheck source=/dev/null

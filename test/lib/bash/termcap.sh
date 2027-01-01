@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 #
 # Tests for lib/bash/termcap.sh.
-#
-#   bash test/lib/bash/termcap.sh
 
 set -ueo pipefail
 

@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 #
 # Tests for lib/bash/msg.sh.
-#
-#   bash test/lib/bash/msg.sh
 
 set -ueo pipefail
 
@@ -46,11 +44,9 @@ check 'msg が \\ を畳まない' 'a\\b' "$(msg --no-prefix -- 'a\\b')"
 check 'プレフィックスは最初の行だけに付く' "$(printf '[>] a\n    b')" \
   "$(msg -- "$(printf 'a\nb')")"
 
-# 字下げの幅はプレフィックスに追従する
 check '字下げはプレフィックスの幅に合わせる' "$(printf '##### a\n      b')" \
   "$(msg --prefix='#####' -- "$(printf 'a\nb')")"
 
-# --no-prefix では字下げもしない
 check '--no-prefix では字下げもしない' "$(printf 'a\nb')" \
   "$(msg --no-prefix -- "$(printf 'a\nb')")"
 
@@ -78,7 +74,6 @@ check '--base-style は行頭に置く' \
   "${STYLE[msg_ok]}x${_msg_rst}" \
   "$(msg --no-prefix --base-style='msg_ok' -- 'x')"
 
-# --opt=value と --opt value は同じ結果になる。
 check '--base-style=X と --base-style X が一致する' \
   "$(msg --no-prefix --base-style 'msg_ok' -- 'x')" \
   "$(msg --no-prefix --base-style='msg_ok' -- 'x')"
@@ -98,7 +93,6 @@ check 'base で閉じれば重ねた属性が残る' '1' \
 check 'base で閉じればリセットは行末だけ' '1' \
   "$(( $(printf '%s' "$_msg_out" | grep -oF "$_msg_rst" | wc -l | tr -d ' ') ))"
 
-# 複数行でも行ごとに base style を置く。
 check '行ごとに base style を置く' \
   "$(printf '%sa%s\n%sb%s' "$_msg_normal" "$_msg_rst" "$_msg_normal" "$_msg_rst")" \
   "$(msg --no-prefix -- "$(printf 'a\nb')")"

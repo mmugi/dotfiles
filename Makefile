@@ -7,7 +7,7 @@ CONFIG_DIR    := $(DOTFILES_ROOT)/configs
 SHELL         := /usr/bin/env bash
 .DEFAULT_GOAL := help
 
-# test/deploy.sh を実行するシェル。存在しないものは飛ばす。
+# インストール、アンインストールのテストに使うシェル。存在しないものはスキップ。
 SH_TEST_SHELLS ?= /bin/sh /bin/dash /opt/homebrew/bin/bash
 
 .SUFFIXES:

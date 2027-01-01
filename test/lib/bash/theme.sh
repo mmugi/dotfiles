@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 #
 # Tests for lib/bash/theme.sh.
-#
-#   bash test/lib/bash/theme.sh
 
 set -ueo pipefail
 
