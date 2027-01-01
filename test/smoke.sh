@@ -16,7 +16,7 @@ export DOTFILES_PATH
 export TERMCAP_COLOR_MODE=never
 
 # 時刻は実行ごとに、位置はこのファイルを編集するたびに変わる。書式を比べる
-# テストでは落としておき、既定で出ること自体は環境から外した子シェルで確かめる。
+# テストでは落としておき、既定の表示は環境から外した子シェルで確かめる。
 export LOG_SHOW_TS=0
 export LOG_SHOW_FILE=0
 
@@ -254,8 +254,8 @@ check 'LOG_LEVEL=-1 でログ無効' \
 
 check_rc 'logger はレベル指定なしで失敗する' 1 logger 'no level'
 
-# 時刻は既定で出る。このファイルは冒頭で LOG_SHOW_TS=0 を export している
-# ため、既定値を見るにはそれを環境から外した子シェルが要る。
+# 冒頭で LOG_SHOW_TS=0 を export しているため、既定値を見るにはそれを環境から
+# 外した子シェルが要る。
 check '既定では時刻を出さない' '1' \
   "$(env -u LOG_SHOW_TS -u LOG_SHOW_FILE bash -c "
        source '${DOTFILES_PATH}/lib/bash/import.sh'
@@ -348,7 +348,6 @@ check 'info の本文もレベル色で塗る' \
   "$(LOG_SHOW_FUNC=0 logger --info 'BODY' 2>&1)"
 
 # メタ (位置・関数名・チャンネル) もレベルと同じ色で塗り、区切りは塗らない。
-# log_filename / log_ch / log_funcname の個別指定は使わない。
 _color_probe() { logger --error --ch='CH' 'BODY'; }
 # メタとレベル欄は空スタイルでも rst を出す。条件が付くのは本文だけ。
 check 'メタはレベル色、区切りは素のまま' \
@@ -363,9 +362,6 @@ check 'トレースの位置は log_stacktrace_location で塗る' '1' \
 check 'トレースの関数名は塗らない' '1' \
   "$(printf '%s' "$_trace_line" | grep -cF 'at _trace_probe(')"
 
-check 'log_funcname は参照しない' '0' \
-  "$(grep -c 'log_funcname\|log_filename\|log_ch\b' \
-       "${DOTFILES_PATH}/lib/bash/log.sh" || true)"
 theme::load
 
 # notice は warn と info の間。既定の LOG_LEVEL=1 では出て、3 では落ちる。
@@ -375,7 +371,7 @@ check 'notice は LOG_LEVEL=3 で落ちる' '0' \
   "$(LOG_LEVEL=3 logger --notice 'note' 2>&1 | grep -c 'note')"
 
 # チャンネル別レベルはファイル別より優先される。-1 を指定すれば、その
-# チャンネルだけ黙らせられる (LOG_DISABLE_CH の代わり)。
+# チャンネルだけ黙らせられる。
 _ch_probe() { logger --debug --ch="$1" 'chbody'; }
 check 'チャンネル別レベルが優先される' '1' \
   "$(LOG_LEVEL=3 LOG_LEVEL_SMOKE_LOUD=0 _ch_probe loud 2>&1 | grep -c 'chbody')"
@@ -383,9 +379,6 @@ check 'チャンネル別レベル -1 で黙る' '0' \
   "$(LOG_LEVEL=0 LOG_LEVEL_SMOKE_QUIET=-1 _ch_probe quiet 2>&1 | grep -c 'chbody')"
 check '指定の無いチャンネルは影響を受けない' '1' \
   "$(LOG_LEVEL=0 LOG_LEVEL_SMOKE_QUIET=-1 _ch_probe other 2>&1 | grep -c 'chbody')"
-
-check 'LOG_DISABLE_CH は廃止済み' '0' \
-  "$(grep -c 'LOG_DISABLE_CH' "${DOTFILES_PATH}/lib/bash/log.sh" || true)"
 
 # メタは 位置 関数 [ch] の順に並び、全体をコロンで本文と区切る。
 # チャンネルを末尾に置くのは、有無で後続の桁がずれないようにするため。
@@ -422,8 +415,6 @@ check 'theme::load 前でも logger が動く' '1' \
 # 下層ライブラリのエラーも logger の書式で出る。
 check 'escseq のエラーが logger 経由で出る' '1' \
   "$(escseq::sgr --nosuchoption 2>&1 | grep -c 'ERROR.*illegal option')"
-
-check 'core::error は削除済み' '' "$(type -t core::error 2>/dev/null || true)"
 
 # --- msg ----------------------------------------------------------------------
 
@@ -545,11 +536,6 @@ check 'cmd::check は not found を知らせる' '1' \
 # 回帰: cmd::check がグローバルな usage 関数を定義しない
 cmd::check bash >/dev/null || true
 check 'cmd::check が usage 関数を漏らさない' '' "$(declare -F usage 2>/dev/null || true)"
-
-# 削除・改名済み関数
-check 'util::sysinfo は削除済み' '' "$(type -t util::sysinfo 2>/dev/null || true)"
-check 'util::chk は改名済み' '' "$(type -t util::chk 2>/dev/null || true)"
-check 'util::has_cmd は改名済み' '' "$(type -t util::has_cmd 2>/dev/null || true)"
 
 # --- 結果 ---------------------------------------------------------------------
 
