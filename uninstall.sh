@@ -137,7 +137,7 @@ remove_paths() {
   fi
 
   deploy_warn "${left} path(s) left in place"
-  deploy_detail 'they are not owned by dotfiles; remove them by hand if you want'
+  deploy_detail 'see the messages above for the reason'
   return 1
 }
 
