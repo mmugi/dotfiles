@@ -7,7 +7,7 @@ CONFIG_DIR    := $(DOTFILES_ROOT)/configs
 SHELL         := /usr/bin/env bash
 .DEFAULT_GOAL := help
 
-# sh 版の配置スクリプトを検証するシェル。存在しないものは飛ばす。
+# test/deploy.sh を実行するシェル。存在しないものは飛ばす。
 SH_TEST_SHELLS ?= /bin/sh /bin/dash /opt/homebrew/bin/bash
 
 .SUFFIXES:
@@ -37,16 +37,15 @@ brew-dump: ## Write all installed packages into a Brewfile in dotfiles.
 	@$(SCRIPT_DIR)/brew/brew-dump.sh
 
 ## Development
-.PHONY: test test-sh lint
-test: ## Run the bash library and config tests.
+.PHONY: test lint
+test: ## Run all tests, with the deployment tests on every available shell.
 	@for t in $(TEST_DIR)/lib/bash/*.sh $(TEST_DIR)/configs/*/*.sh; do \
 		echo "--- $${t#$(DOTFILES_ROOT)/} ---"; \
 		bash "$$t" || exit 1; \
 	done
-test-sh: ## Run the sh deployment tests on every available shell.
 	@for s in $(SH_TEST_SHELLS); do \
 		[ -x "$$s" ] || continue; \
-		echo "--- $$s ---"; \
+		echo "--- test/deploy.sh ($$s) ---"; \
 		TEST_SH="$$s" "$$s" $(TEST_DIR)/deploy.sh || exit 1; \
 	done
 lint: ## Run shellcheck over the shell scripts and stylua over the Neovim config.
