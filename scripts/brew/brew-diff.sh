@@ -18,6 +18,7 @@ if [[ ! -d "$DOTFILES_BREWFILE_DIR" ]]; then
 fi
 
 # 通常ファイルのみを収集
+declare -a files=()
 while IFS='' read -r -d '' file; do
   files+=("$file")
 done < <(find "$DOTFILES_BREWFILE_DIR" -type f -print0 | sort -z)
