@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# configs/claude/.claude/statusline.sh のスモークテスト
+# configs/claude/.claude/statusline.sh のテスト
 #
-#   bash test/statusline.sh
+#   bash test/configs/claude/statusline.sh
 #
 # このスクリプトが壊れるのは、ほぼ欠損フィールドの扱い。rate_limits はサブスクの
 # ウィンドウがある間しか現れず、context_window.used_percentage は初回の API
@@ -14,27 +14,14 @@
 
 set -ueo pipefail
 
-DOTFILES_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+DOTFILES_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
 readonly STATUSLINE="${DOTFILES_PATH}/configs/claude/.claude/statusline.sh"
 
 # 色が混ざると比較しづらいので既定は消しておく。色そのものは専用のケースで見る。
 export NO_COLOR=1
 
-declare -i _tests=0
-declare -i _failed=0
-
-check() {
-  # check <説明> <期待値> <実際値>
-  local desc="$1" expected="$2" actual="$3"
-  _tests=$(( _tests + 1 ))
-  if [[ "$expected" == "$actual" ]]; then
-    printf 'ok   %d - %s\n' "$_tests" "$desc"
-  else
-    _failed=$(( _failed + 1 ))
-    printf 'FAIL %d - %s\n      expected: %q\n      actual:   %q\n' \
-      "$_tests" "$desc" "$expected" "$actual"
-  fi
-}
+# shellcheck source=/dev/null
+source "${DOTFILES_PATH}/test/helper.sh"
 
 run() {
   # run <JSON> -- ステータスラインを1行受け取る
@@ -52,17 +39,11 @@ tail_of() {
 
 # --- 実行できること -----------------------------------------------------------
 
-check_rc() {
-  local desc="$1" expected="$2" json="$3" rc=0
-  run "$json" >/dev/null 2>&1 || rc=$?
-  check "$desc" "$expected" "$rc"
-}
-
 check "実行ビットが立っている" 'yes' "$([[ -x "$STATUSLINE" ]] && echo yes || echo no)"
 
-check_rc '空の JSON でも失敗しない'   0 '{}'
-check_rc '空の入力でも失敗しない'     0 ''
-check_rc '壊れた JSON でも失敗しない' 0 '{"model":'
+check_rc '空の JSON でも失敗しない'   0 run '{}'
+check_rc '空の入力でも失敗しない'     0 run ''
+check_rc '壊れた JSON でも失敗しない' 0 run '{"model":'
 
 # --- 欠損フィールド -----------------------------------------------------------
 
@@ -226,7 +207,4 @@ then
     "$(printf '%s' '{"model":{"display_name":"Opus 5"}}' | /bin/bash "$STATUSLINE" 2>&1 || true)"
 fi
 
-# --- 結果 ---------------------------------------------------------------------
-
-printf '\n%d tests, %d failed\n' "$_tests" "$_failed"
-(( _failed == 0 ))
+finish

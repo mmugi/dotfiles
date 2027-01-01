@@ -38,10 +38,12 @@ brew-dump: ## Write all installed packages into a Brewfile in dotfiles.
 
 ## Development
 .PHONY: test test-sh lint
-test: ## Run the bash library smoke tests.
-	@bash $(TEST_DIR)/smoke.sh
-	@bash $(TEST_DIR)/statusline.sh
-test-sh: ## Run the sh deployment smoke tests on every available shell.
+test: ## Run the bash library and config tests.
+	@for t in $(TEST_DIR)/lib/bash/*.sh $(TEST_DIR)/configs/*/*.sh; do \
+		echo "--- $${t#$(DOTFILES_ROOT)/} ---"; \
+		bash "$$t" || exit 1; \
+	done
+test-sh: ## Run the sh deployment tests on every available shell.
 	@for s in $(SH_TEST_SHELLS); do \
 		[ -x "$$s" ] || continue; \
 		echo "--- $$s ---"; \
@@ -49,9 +51,9 @@ test-sh: ## Run the sh deployment smoke tests on every available shell.
 	done
 lint: ## Run shellcheck over the shell scripts and stylua over the Neovim config.
 	@shellcheck -s bash $(LIB_DIR)/bash/*.sh $(LIB_DIR)/bash/themes/*.sh \
-		$(TEST_DIR)/smoke.sh $(TEST_DIR)/statusline.sh $(SCRIPT_DIR)/*/*.sh \
+		$(TEST_DIR)/lib/bash/*.sh $(TEST_DIR)/configs/*/*.sh $(SCRIPT_DIR)/*/*.sh \
 		$(CONFIG_DIR)/claude/.claude/*.sh \
 		$(CONFIG_DIR)/claude/.claude/hooks/*.sh
 	@shellcheck -s sh $(DOTFILES_ROOT)/install.sh $(DOTFILES_ROOT)/uninstall.sh \
-		$(LIB_DIR)/sh/*.sh $(TEST_DIR)/deploy.sh
+		$(LIB_DIR)/sh/*.sh $(TEST_DIR)/helper.sh $(TEST_DIR)/deploy.sh
 	@stylua --check $(CONFIG_DIR)/nvim/.config/nvim

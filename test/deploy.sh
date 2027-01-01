@@ -1,7 +1,7 @@
 #!/bin/sh
 # shellcheck disable=SC3043
 #
-# install.sh / uninstall.sh のスモークテスト
+# install.sh / uninstall.sh のテスト
 #
 #   sh test/deploy.sh
 #   TEST_SH=/bin/dash sh test/deploy.sh
@@ -27,36 +27,8 @@ export NO_COLOR
 LC_ALL=C
 export LC_ALL
 
-_tests=0
-_failed=0
-
-check() {
-  # usage: check <説明> <期待値> <実際値>
-  _tests=$(( _tests + 1 ))
-  if [ "$2" = "$3" ]; then
-    printf 'ok   %d - %s\n' "$_tests" "$1"
-  else
-    _failed=$(( _failed + 1 ))
-    printf 'FAIL %d - %s\n      expected: [%s]\n      actual:   [%s]\n' \
-      "$_tests" "$1" "$2" "$3"
-  fi
-}
-
-check_match() {
-  # usage: check_match <説明> <含まれるべき文字列> <実際の出力>
-  case "$3" in
-    *"$2"*) check "$1" 'match' 'match' ;;
-    *)      check "$1" "…${2}… を含む" "$3" ;;
-  esac
-}
-
-check_nomatch() {
-  # usage: check_nomatch <説明> <含まれてはいけない文字列> <実際の出力>
-  case "$3" in
-    *"$2"*) check "$1" "…${2}… を含まない" "$3" ;;
-    *)      check "$1" 'match' 'match' ;;
-  esac
-}
+# shellcheck source=/dev/null
+. "${DOTFILES_ROOT}/test/helper.sh"
 
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-test-XXXXXX") || exit 1
 trap 'rm -rf -- "$TMP"' EXIT
@@ -571,11 +543,4 @@ check 'ガード: 止めたファイルの中身は残る' 'precious' \
 check '一時ディレクトリを残さない' '' \
   "$(find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'dotfiles-??????' -print 2>/dev/null)"
 
-# ---- 結果 ------------------------------------------------------------------
-
-printf '\n'
-if [ "$_failed" -ne 0 ]; then
-  printf '%d/%d failed\n' "$_failed" "$_tests"
-  exit 1
-fi
-printf 'all %d tests passed\n' "$_tests"
+finish
