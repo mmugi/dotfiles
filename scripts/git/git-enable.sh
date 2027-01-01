@@ -19,8 +19,8 @@ base="${STYLE[normal]}"
 include_path='~/.config/git/config.dotfiles'
 
 # include.path は ~ でも絶対パスでも書けるので、--type=path で ~ を展開してから比べる
-if git config --global --type=path --get-all include.path 2>/dev/null \
-  | grep -qxF "${HOME}/.config/git/config.dotfiles"; then
+if grep -qxF "${HOME}/.config/git/config.dotfiles" \
+  < <(git config --global --type=path --get-all include.path 2>/dev/null); then
   msg::skipped "include.path already exists in the global git config."
   exit 0
 fi

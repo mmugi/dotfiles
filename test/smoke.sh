@@ -356,7 +356,7 @@ check 'メタはレベル色、区切りは素のまま' \
   "$(LOG_STACKTRACE_ERROR=0 _color_probe 2>&1)"
 # トレースは位置だけ色を付ける。関数名は地の色のまま残す。
 _trace_probe() { logger --error 'boom'; }
-_trace_line="$(LOG_STACKTRACE_ABSPATH=0 _trace_probe 2>&1 | grep -m1 '^    at ' || true)"
+_trace_line="$(grep -m1 '^    at ' < <(LOG_STACKTRACE_ABSPATH=0 _trace_probe 2>&1) || true)"
 check 'トレースの位置は log_stacktrace_location で塗る' '1' \
   "$(printf '%s' "$_trace_line" \
      | grep -cF "(${STYLE_ERR[log_stacktrace_location]}")"
