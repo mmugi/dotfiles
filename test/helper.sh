@@ -5,6 +5,14 @@
 #
 # Written in POSIX sh because test/deploy.sh also runs under dash.
 
+# テスト対象が読む環境変数を消し、実行環境の値で結果が変わらないようにする。
+# テストで使う値は、このファイルを読み込んだあとに設定すること。
+for _name in $(env | sed -nE \
+  's/^((LOG|MSG_PREFIX|TERMCAP)[A-Z0-9_]*|DOTFILES_(BRANCH|IGNOREFILE|IMPORT_PATH)|NO_COLOR|GIT_(DIR|WORK_TREE|INDEX_FILE))=.*/\1/p')
+do
+  unset "$_name"
+done
+
 _tests=0
 _failed=0
 _esc=$(printf '\033')

@@ -9,19 +9,24 @@
 # 応答まで null になる。その状態を実機で再現するのは待つしかないため、固定の JSON を
 # 流し込んで確かめる。
 #
-# git の見え方はリポジトリの実状態で変わり、テストのたびに出力が揺れる。ここでは
-# 検証せず、場所の部分を除いた残りだけを見る。
+# ブランチの表示は実行した場所の git の状態で変わる。一時ディレクトリに空の
+# リポジトリを作り、そこで実行する。
 
 set -ueo pipefail
 
 DOTFILES_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
 readonly STATUSLINE="${DOTFILES_PATH}/configs/claude/.claude/statusline.sh"
 
-# 色が混ざると比較しづらいので既定は消しておく。色そのものは専用のケースで見る。
-export NO_COLOR=1
-
 # shellcheck source=/dev/null
 source "${DOTFILES_PATH}/test/helper.sh"
+
+_tmp="$(mktemp -d)"
+trap 'rm -rf -- "$_tmp"' EXIT
+git init -q -b main "${_tmp}/repo"
+cd -- "${_tmp}/repo"
+
+# 色が混ざると比較しづらいので既定は消しておく。色そのものは専用のケースで見る。
+export NO_COLOR=1
 
 run() {
   # run <JSON> -- ステータスラインを1行受け取る
@@ -101,10 +106,8 @@ check 'モデル名の空白がそのまま残る' \
 # --- プロジェクト名とリセット時刻 ---------------------------------------------
 
 # プロジェクト名はブランチと同じセクションに入るため tail_of では切り出せない。
-# ブランチはリポジトリの実状態で変わるので、'<project> on ' で始まることだけ見る。
-check 'プロジェクト名とブランチを on でつなぐ' 'yes' \
-  "$([[ "$(run '{"workspace":{"project_dir":"/Users/x/my repo"}}')" == 'my repo on '* ]] \
-    && echo yes || echo no)"
+check 'プロジェクト名とブランチを on でつなぐ' 'my repo on main' \
+  "$(run '{"workspace":{"project_dir":"/Users/x/my repo"}}')"
 
 # resets_at は絶対時刻なので、実行時に「いまから N 秒後」を組み立てる。期待値の日時も
 # スクリプトと同じ組み込み printf で作り、実行環境のタイムゾーンに左右されないようにする。
@@ -177,9 +180,6 @@ check '5h 消費 90% は赤'       "$RED"       "$(color_of 5h '{"rate_limits":{
 
 # jq は Homebrew 依存で、このリポジトリは jq を前提にしない。PATH を絞って
 # 不在を再現する。bash と env はスクリプトの起動そのものに要る。
-_tmp="$(mktemp -d)"
-trap 'rm -rf -- "$_tmp"' EXIT
-
 _nojq="${_tmp}/bin"
 mkdir -p "$_nojq"
 for _c in bash env git; do ln -sf "$(command -v "$_c")" "${_nojq}/${_c}"; done

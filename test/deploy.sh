@@ -21,19 +21,25 @@ UNINSTALL="${DOTFILES_ROOT}/uninstall.sh"
 LIB="${DOTFILES_ROOT}/lib/sh/deploy.sh"
 TEST_SH="${TEST_SH:-/bin/sh}"
 
-# 出力を安定させる。色は [ -t 2 ] でも落ちるが、環境の値を持ち込まない。
+# shellcheck source=/dev/null
+. "${DOTFILES_ROOT}/test/helper.sh"
+
+# 出力を安定させる。色は [ -t 2 ] でも落ちるが、端末から実行しても同じになるよう明示する。
 NO_COLOR=1
 export NO_COLOR
 LC_ALL=C
 export LC_ALL
 
-# shellcheck source=/dev/null
-. "${DOTFILES_ROOT}/test/helper.sh"
-
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-test-XXXXXX") || exit 1
 trap 'rm -rf -- "$TMP"' EXIT
 trap 'rm -rf -- "$TMP"; trap - INT;  kill -INT  $$' INT
 trap 'rm -rf -- "$TMP"; trap - TERM; kill -TERM $$' TERM
+
+# 被験スクリプトの一時ディレクトリもここに作らせる。共有の場所のままだと、
+# 他の実行が残したものを後片付けの漏れと取り違える。
+mkdir "${TMP}/tmp"
+TMPDIR="${TMP}/tmp"
+export TMPDIR
 
 # ---- 足場 ------------------------------------------------------------------
 
@@ -541,6 +547,6 @@ check 'ガード: 止めたファイルの中身は残る' 'precious' \
 # ---- 後片付け --------------------------------------------------------------
 
 check '一時ディレクトリを残さない' '' \
-  "$(find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'dotfiles-??????' -print 2>/dev/null)"
+  "$(ls -A "$TMPDIR")"
 
 finish

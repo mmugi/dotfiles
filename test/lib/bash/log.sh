@@ -9,18 +9,17 @@ set -ueo pipefail
 DOTFILES_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
 export DOTFILES_PATH
 
+# shellcheck source=/dev/null
+source "${DOTFILES_PATH}/test/helper.sh"
+
 # 出力を安定させる。色の有無はテスト内で TERMCAP_COLOR_MODE で切り替える。
-# NO_COLOR は TERMCAP_COLOR_MODE より優先されるため、実行環境の値を持ち込まない。
 export TERMCAP_COLOR_MODE=never
-unset NO_COLOR
 
 # 時刻は実行ごとに、位置はこのファイルを編集するたびに変わる。書式を比べる
 # テストでは落としておき、既定の表示は環境から外した子シェルで確かめる。
 export LOG_SHOW_TS=0
 export LOG_SHOW_FILE=0
 
-# shellcheck source=/dev/null
-source "${DOTFILES_PATH}/test/helper.sh"
 # shellcheck source=/dev/null
 source "${DOTFILES_PATH}/lib/bash/import.sh"
 import log theme
